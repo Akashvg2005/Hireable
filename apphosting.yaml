@@ -1,0 +1,40 @@
+# Firebase App Hosting configuration for Hireable (Next.js App Router)
+# Region is configured when creating the App Hosting backend (asia-south1 recommended).
+
+runConfig:
+  minInstances: 0
+  maxInstances: 10
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  - variable: NEXT_PUBLIC_FIREBASE_REGION
+    value: asia-south1
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: GEMINI_MODEL
+    value: gemini-3.5-flash-lite
+    availability:
+      - RUNTIME
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
+    availability:
+      - RUNTIME
+  - variable: GITHUB_CLIENT_ID
+    secret: GITHUB_CLIENT_ID
+    availability:
+      - RUNTIME
+  - variable: GITHUB_CLIENT_SECRET
+    secret: GITHUB_CLIENT_SECRET
+    availability:
+      - RUNTIME
+  - variable: LINKEDIN_CLIENT_ID
+    secret: LINKEDIN_CLIENT_ID
+    availability:
+      - RUNTIME
+  - variable: LINKEDIN_CLIENT_SECRET
+    secret: LINKEDIN_CLIENT_SECRET
+    availability:
+      - RUNTIME

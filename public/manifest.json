@@ -1,0 +1,18 @@
+{
+  "name": "Hireable — Career Intelligence Platform",
+  "short_name": "Hireable",
+  "description": "Evidence-based professional identity, adaptive skill assessment, JD gap analysis, preparation plans, and ATS-oriented resume studio.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

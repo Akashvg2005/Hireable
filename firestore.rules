@@ -1,0 +1,157 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny everything by default (PRD Section 9)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // -------------------------------------------------------------------------
+    // User-owned identity & career data
+    // -------------------------------------------------------------------------
+    match /users/{uid} {
+      allow read, create, update, delete: if isOwner(uid) || isAdmin();
+
+      match /education/{docId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      match /experience/{docId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      match /projects/{docId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      match /certifications/{docId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      match /achievements/{docId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      match /userSkills/{skillId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      match /evidence/{evidenceId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      // Connection metadata only. Tokens are NEVER allowed here.
+      match /externalAccounts/{provider} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create, update: if isOwner(uid)
+          && provider in ['google', 'github', 'linkedin', 'portfolio']
+          && !request.resource.data.keys().hasAny([
+            'accessToken',
+            'refreshToken',
+            'idToken',
+            'token',
+            'secret',
+            'clientSecret'
+          ]);
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+      // Server-side only OAuth tokens (Admin SDK / Cloud Functions only)
+      match /privateSecrets/{provider} {
+        allow read, write: if false;
+      }
+      match /assessmentResponses/{responseId} {
+        allow read, create: if isOwner(uid) || isAdmin();
+        allow update, delete: if isAdmin();
+      }
+      match /skillEvaluations/{evaluationId} {
+        allow read, create: if isOwner(uid) || isAdmin();
+        allow update, delete: if isAdmin();
+      }
+      match /prepPlans/{planId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      match /practiceAttempts/{attemptId} {
+        allow read, create: if isOwner(uid) || isAdmin();
+        allow update, delete: if isAdmin();
+      }
+      match /assistantMessages/{messageId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      match /resumes/{resumeId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+
+        match /versions/{versionId} {
+          allow read, write: if isOwner(uid) || isAdmin();
+        }
+      }
+      match /interviews/{interviewId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+
+        match /transcript/{entryId} {
+          allow read, write: if isOwner(uid) || isAdmin();
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Owner-scoped Job Descriptions & Match Results
+    // -------------------------------------------------------------------------
+    match /jobDescriptions/{jdId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+
+      match /requirements/{reqId} {
+        allow read, write: if isAdmin() ||
+          (isSignedIn() && get(/databases/$(database)/documents/jobDescriptions/$(jdId)).data.ownerUid == request.auth.uid);
+      }
+    }
+
+    match /matchResults/{matchId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+    }
+
+    // -------------------------------------------------------------------------
+    // Global skill catalogue & question bank (read by signed-in, admin writes)
+    // -------------------------------------------------------------------------
+    match /skills/{skillId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+    match /skillCategories/{categoryId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+    match /skillRelationships/{relId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+    match /assessments/{assessmentId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+    match /assessmentVersions/{versionId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+    match /questions/{questionId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Admin audit logs — written only by Cloud Functions (Admin SDK)
+    // -------------------------------------------------------------------------
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}

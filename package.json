@@ -1,0 +1,44 @@
+{
+  "name": "hireable",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hireable — AI-powered career intelligence and employability platform (Firebase-first, Next.js + TypeScript)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "functions:sync": "node scripts/sync-shared.mjs",
+    "functions:build": "node scripts/sync-shared.mjs && npm --prefix functions run build",
+    "emulators": "firebase emulators:start --only auth,firestore,functions,storage"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "clsx": "^2.1.1",
+    "docx": "^9.5.0",
+    "firebase": "^11.6.0",
+    "framer-motion": "^12.6.0",
+    "jose": "^6.3.1",
+    "lucide-react": "^0.487.0",
+    "mammoth": "^1.9.0",
+    "next": "^15.5.31",
+    "pdf-parse": "^1.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.0.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.17",
+    "@types/node": "^22.13.10",
+    "@types/pdf-parse": "^1.1.4",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "tailwindcss": "^4.0.17",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}
