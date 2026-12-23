@@ -186,6 +186,12 @@ const SECTION_GUIDES: Array<{ match: (p: string) => boolean; guide: SectionGuide
 
 const SEEN_STORAGE_KEY = 'hireable.sectionGuide.seen.v1';
 
+export function openSectionGuide() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('hireable:open-guide'));
+  }
+}
+
 /**
  * Original friendly comic mentor SVG styled with Hireable's navy + teal logo palette.
  */
@@ -287,7 +293,16 @@ export function SectionGuide() {
     }
   }, [guide?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!guide) return null;
+  useEffect(() => {
+    const handleOpen = () => {
+      setStepIdx(0);
+      setOpen(true);
+    };
+    window.addEventListener('hireable:open-guide', handleOpen);
+    return () => window.removeEventListener('hireable:open-guide', handleOpen);
+  }, []);
+
+  if (!guide || !open) return null;
 
   const totalSlides = guide.steps.length + 1;
   const dismiss = () => {
@@ -297,112 +312,93 @@ export function SectionGuide() {
 
   return (
     <div className="no-print fixed bottom-5 left-5 lg:left-[260px] z-30 flex items-end gap-2.5">
-      <AnimatePresence mode="wait">
-        {open ? (
-          <motion.div
-            key="bubble"
-            initial={{ opacity: 0, y: 12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.22 }}
-            className="flex items-end gap-2.5 max-w-[calc(100vw-2.5rem)]"
+      <AnimatePresence>
+        <motion.div
+          key="bubble"
+          initial={{ opacity: 0, y: 12, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 8, scale: 0.96 }}
+          transition={{ duration: 0.22 }}
+          className="flex items-end gap-2.5 max-w-[calc(100vw-2.5rem)]"
+        >
+          <button
+            type="button"
+            onClick={dismiss}
+            title="Dismiss guide"
+            className="cursor-pointer hover:-translate-y-0.5 transition-transform"
           >
-            <button
-              type="button"
-              onClick={dismiss}
-              title="Minimize guide"
-              className="cursor-pointer hover:-translate-y-0.5 transition-transform"
-            >
-              <ComicMascot size={54} />
-            </button>
+            <ComicMascot size={54} />
+          </button>
 
-            {/* Crisp Comic Speech Bubble */}
-            <div className="relative w-[290px] sm:w-[320px] bg-white border-2 border-[#141619] rounded-2xl p-4 shadow-[4px_4px_0_#141619]">
-              {/* Bubble tail */}
-              <span
-                aria-hidden="true"
-                className="absolute -left-[9px] bottom-4 h-3.5 w-3.5 bg-white border-l-2 border-b-2 border-[#141619] rotate-45"
-              />
+          {/* Crisp Comic Speech Bubble */}
+          <div className="relative w-[290px] sm:w-[320px] bg-white border-2 border-[#141619] rounded-2xl p-4 shadow-[4px_4px_0_#141619]">
+            {/* Bubble tail */}
+            <span
+              aria-hidden="true"
+              className="absolute -left-[9px] bottom-4 h-3.5 w-3.5 bg-white border-l-2 border-b-2 border-[#141619] rotate-45"
+            />
 
-              <div className="flex items-start justify-between gap-2 mb-1.5">
-                <p className="text-[13px] font-bold text-[#141619] leading-snug">
-                  {stepIdx === 0 ? guide.title : `Tip ${stepIdx} of ${guide.steps.length}`}
-                </p>
-                <button
-                  type="button"
-                  onClick={dismiss}
-                  aria-label="Close guide"
-                  className="p-0.5 rounded text-[#64676e] hover:text-[#141619] cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <p className="text-xs text-[#3b3e45] leading-relaxed min-h-[38px]">
-                {stepIdx === 0 ? guide.intro : guide.steps[stepIdx - 1]}
+            <div className="flex items-start justify-between gap-2 mb-1.5">
+              <p className="text-[13px] font-bold text-[#141619] leading-snug">
+                {stepIdx === 0 ? guide.title : `Tip ${stepIdx} of ${guide.steps.length}`}
               </p>
+              <button
+                type="button"
+                onClick={dismiss}
+                aria-label="Close guide"
+                className="p-0.5 rounded text-[#64676e] hover:text-[#141619] cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
 
-              <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[#efeee9]">
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: totalSlides }).map((_, i) => (
-                    <span
-                      key={i}
-                      className={`h-1.5 rounded-full transition-all ${
-                        i === stepIdx ? 'w-4 bg-[#0D9488]' : 'w-1.5 bg-[#dcdbd5]'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <div className="flex items-center gap-1">
-                  {stepIdx > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setStepIdx((i) => i - 1)}
-                      aria-label="Previous tip"
-                      className="h-7 w-7 rounded-lg border border-[#dcdbd5] flex items-center justify-center text-[#3b3e45] hover:bg-[#f4f3ef] cursor-pointer"
-                    >
-                      <ChevronLeft className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                  {stepIdx < guide.steps.length ? (
-                    <button
-                      type="button"
-                      onClick={() => setStepIdx((i) => i + 1)}
-                      className="h-7 px-2.5 rounded-lg bg-[#1E3A8A] text-white text-[11px] font-semibold inline-flex items-center gap-0.5 hover:bg-[#1e316e] cursor-pointer"
-                    >
-                      {stepIdx === 0 ? 'Show me how' : 'Next'} <ChevronRight className="h-3 w-3" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={dismiss}
-                      className="h-7 px-3 rounded-lg bg-[#0D9488] text-white text-[11px] font-semibold hover:bg-[#0f766e] cursor-pointer"
-                    >
-                      Got it!
-                    </button>
-                  )}
-                </div>
+            <p className="text-xs text-[#3b3e45] leading-relaxed min-h-[38px]">
+              {stepIdx === 0 ? guide.intro : guide.steps[stepIdx - 1]}
+            </p>
+
+            <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[#efeee9]">
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalSlides }).map((_, i) => (
+                  <span
+                    key={i}
+                    className={`h-1.5 rounded-full transition-all ${
+                      i === stepIdx ? 'w-4 bg-[#0D9488]' : 'w-1.5 bg-[#dcdbd5]'
+                    }`}
+                  />
+                ))}
+              </div>
+              <div className="flex items-center gap-1">
+                {stepIdx > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStepIdx((i) => i - 1)}
+                    aria-label="Previous tip"
+                    className="h-7 w-7 rounded-lg border border-[#dcdbd5] flex items-center justify-center text-[#3b3e45] hover:bg-[#f4f3ef] cursor-pointer"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {stepIdx < guide.steps.length ? (
+                  <button
+                    type="button"
+                    onClick={() => setStepIdx((i) => i + 1)}
+                    className="h-7 px-2.5 rounded-lg bg-[#1E3A8A] text-white text-[11px] font-semibold inline-flex items-center gap-0.5 hover:bg-[#1e316e] cursor-pointer"
+                  >
+                    {stepIdx === 0 ? 'Show me how' : 'Next'} <ChevronRight className="h-3 w-3" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={dismiss}
+                    className="h-7 px-3 rounded-lg bg-[#0D9488] text-white text-[11px] font-semibold hover:bg-[#0f766e] cursor-pointer"
+                  >
+                    Got it!
+                  </button>
+                )}
               </div>
             </div>
-          </motion.div>
-        ) : (
-          <motion.button
-            key="chip"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            type="button"
-            onClick={() => {
-              setStepIdx(0);
-              setOpen(true);
-            }}
-            title={`Show guide for ${guide.title}`}
-            className="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white border-2 border-[#141619] shadow-[2px_2px_0_#141619] text-xs font-semibold text-[#141619] hover:-translate-y-0.5 transition-transform cursor-pointer"
-          >
-            <ComicMascot size={30} />
-            <span className="hidden sm:inline">Guide</span>
-          </motion.button>
-        )}
+          </div>
+        </motion.div>
       </AnimatePresence>
     </div>
   );
