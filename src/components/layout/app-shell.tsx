@@ -22,6 +22,7 @@ import {
 import { useApp } from '@/components/providers/app-provider';
 import { cn } from '@/lib/utils';
 import { FloatingAssistant } from '@/components/assistant/floating-assistant';
+import { SectionGuide } from '@/components/assistant/section-guide';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -38,9 +39,12 @@ const NAV_ITEMS = [
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2 select-none">
-      <span className="h-7 w-7 rounded-md bg-[#141619] flex items-center justify-center shrink-0">
-        <span className="text-white font-semibold text-xs leading-none tracking-tight">H</span>
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo.png"
+        alt="Hireable logo"
+        className="h-8 w-8 rounded-lg object-contain bg-white border border-[#e6e5e0] p-0.5 shrink-0"
+      />
       {!compact && (
         <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#141619]">
           Hireable
@@ -220,6 +224,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <FloatingAssistant />
+      <SectionGuide />
     </div>
   );
 }

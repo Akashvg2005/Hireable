@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
+  Camera,
   CheckCircle2,
   Clock,
   History,
@@ -249,28 +250,50 @@ export default function InterviewsPage() {
         description="Contextual follow-ups, adaptive difficulty, and structured feedback grounded in your target role, skills, and projects."
       />
 
-      {/* Featured Live HR Voice Coach Banner */}
-      <Card className="p-5 bg-slate-900 text-white border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <span className="h-10 w-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
-            <Mic className="h-5 w-5" />
-          </span>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <p className="text-sm font-bold">Live HR Voice Coach</p>
-              <Badge tone="emerald">NEW · Voice Mode</Badge>
+      {/* Voice & Video Practice Launchers */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <Card className="p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="h-10 w-10 rounded-lg bg-[#edf7f0] text-[#166534] border border-[#cbe6d3] flex items-center justify-center shrink-0">
+              <Mic className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-[#141619]">Live HR Voice Coach</p>
+              <p className="text-xs text-[#64676e] mt-0.5 leading-relaxed">
+                Speak HR answers aloud and get feedback on pace, filler words, ownership phrasing, and structure.
+              </p>
             </div>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Speak your HR answers aloud and get feedback on correctness, pace (WPM), filler words, ownership phrasing (&ldquo;I&rdquo; vs &ldquo;we&rdquo;), STAR structure &amp; answering behaviour.
-            </p>
           </div>
-        </div>
-        <Link href="/interviews/hr-voice" className="shrink-0">
-          <Button variant="secondary" size="sm">
-            <Mic className="h-3.5 w-3.5" /> Start HR Voice Round
-          </Button>
-        </Link>
-      </Card>
+          <div>
+            <Link href="/interviews/hr-voice">
+              <Button variant="secondary" size="sm">
+                <Mic className="h-3.5 w-3.5" /> Start HR voice round
+              </Button>
+            </Link>
+          </div>
+        </Card>
+
+        <Card className="p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="h-10 w-10 rounded-lg bg-[#eff3f8] text-[#1e40af] border border-[#d3dfec] flex items-center justify-center shrink-0">
+              <Camera className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-[#141619]">Video Posture &amp; Body Language</p>
+              <p className="text-xs text-[#64676e] mt-0.5 leading-relaxed">
+                Use your webcam locally to train upright sitting posture, framing, lighting, and stillness per question type.
+              </p>
+            </div>
+          </div>
+          <div>
+            <Link href="/interviews/posture">
+              <Button variant="secondary" size="sm">
+                <Camera className="h-3.5 w-3.5" /> Open posture studio
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
 
       {phase === 'setup' && (
         <div className="grid lg:grid-cols-12 gap-6">

@@ -5,9 +5,9 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Briefcase,
+  Camera,
   ClipboardCheck,
   FileText,
-  Layers,
   Mic,
   Target,
 } from 'lucide-react';
@@ -229,9 +229,9 @@ export default function DashboardPage() {
           <div className="grid grid-cols-2 gap-3">
             {[
               { href: '/interviews/hr-voice', icon: Mic, label: 'HR voice practice', sub: 'Speak & get coaching' },
+              { href: '/interviews/posture', icon: Camera, label: 'Posture studio', sub: 'Video framing & presence' },
               { href: '/resume', icon: FileText, label: 'Resume studio', sub: 'Edit & export PDF / DOCX' },
               { href: '/prep', icon: Target, label: 'Study plan', sub: `${planTotal - planDone} tasks left` },
-              { href: '/skills', icon: Layers, label: 'Skills & evidence', sub: `${workspace.userSkills.length} tracked` },
             ].map((item) => {
               const Icon = item.icon;
               return (

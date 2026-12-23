@@ -3,13 +3,13 @@ import './globals.css';
 import { AppProvider } from '@/components/providers/app-provider';
 
 export const metadata: Metadata = {
-  title: 'Hireable — Career Intelligence & Employability Platform',
+  title: 'Hireable — Career Readiness Platform',
   description:
-    'Build an evidence-based professional identity, validate skills adaptively, analyse job descriptions, close priority gaps, and craft truthful role-specific resumes.',
+    'Organize your profile, validate skills, match real job descriptions, practise HR & posture interviews, and build clean resumes.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/icon.svg',
-    apple: '/icon.svg',
+    icon: '/logo.png',
+    apple: '/logo.png',
   },
 };
 

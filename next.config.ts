@@ -7,8 +7,8 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
-    // Allow microphone only on same-origin for Live HR Voice Coach; block camera/geolocation
-    value: 'camera=(), geolocation=(), microphone=(self)',
+    // Allow microphone & camera only on same-origin for Voice HR & Posture Coaching
+    value: 'camera=(self), geolocation=(), microphone=(self)',
   },
 ];
 
