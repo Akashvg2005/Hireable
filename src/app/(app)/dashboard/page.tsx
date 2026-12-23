@@ -5,18 +5,29 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Briefcase,
-  CheckCircle2,
+  ClipboardCheck,
   FileText,
   Layers,
-  MessageSquare,
-  Sparkles,
+  Mic,
   Target,
-  TrendingUp,
 } from 'lucide-react';
 import { useApp } from '@/components/providers/app-provider';
-import { Badge, Button, Card, PageHeader, ProgressBar } from '@/components/ui/primitives';
+import { Button, Card, PageHeader, ProgressBar } from '@/components/ui/primitives';
+import {
+  AssessmentTrendChart,
+  MatchStackedBar,
+  SkillComparisonChart,
+} from '@/components/charts/career-charts';
 import { computeProfileCompleteness } from '@shared/scoring';
 import { formatShortDate } from '@/lib/utils';
+
+const LEVEL_TO_PCT: Record<string, number> = {
+  beginner: 20,
+  basic: 40,
+  intermediate: 60,
+  advanced: 80,
+  expert: 95,
+};
 
 export default function DashboardPage() {
   const { workspace } = useApp();
@@ -33,24 +44,40 @@ export default function DashboardPage() {
   const planTotal = activePlan ? activePlan.tasks.length : 0;
   const planPct = planTotal > 0 ? Math.round((planDone / planTotal) * 100) : 0;
 
-  // Group chronological skill trend (latest 6 evaluations)
-  const trendEvals = workspace.skillEvaluations
+  const trendPoints = workspace.skillEvaluations
     .slice()
     .sort((a, b) => a.completedAt.localeCompare(b.completedAt))
-    .slice(-6);
+    .slice(-7)
+    .map((ev) => ({
+      id: ev.id,
+      label: ev.skillName.split(' ')[0].slice(0, 8),
+      sublabel: formatShortDate(ev.completedAt),
+      value: ev.score,
+      detail: `${ev.skillName} (${ev.estimatedLevel})`,
+    }));
+
+  const comparisonItems = workspace.userSkills
+    .slice()
+    .sort((a, b) => (b.latestAssessmentScore ?? -1) - (a.latestAssessmentScore ?? -1))
+    .slice(0, 6)
+    .map((s) => ({
+      name: s.skillName,
+      declared: LEVEL_TO_PCT[s.proficiency] ?? 50,
+      assessed: s.latestAssessmentScore,
+    }));
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Career Dashboard"
+        eyebrow="Overview"
         title={`Welcome back, ${workspace.profile.fullName.split(' ')[0]}`}
         description={
           workspace.profile.targetRoles.length > 0
-            ? `Targeting ${workspace.profile.targetRoles.join(' · ')}. Every signal below is backed by transparent evidence — no opaque single employability score.`
-            : 'Complete your target roles and build traceable evidence across the core Hireable loop.'
+            ? `Targeting ${workspace.profile.targetRoles.join(' · ')}`
+            : 'Keep your profile, skill evidence, and target roles up to date.'
         }
         actions={
-          <div className="flex gap-2">
+          <>
             <Link href="/jobs">
               <Button size="sm" variant="secondary">
                 <Briefcase className="h-3.5 w-3.5" /> Analyse JD
@@ -58,199 +85,170 @@ export default function DashboardPage() {
             </Link>
             <Link href="/assessments">
               <Button size="sm">
-                <Sparkles className="h-3.5 w-3.5" /> Take Assessment
+                <ClipboardCheck className="h-3.5 w-3.5" /> New Assessment
               </Button>
             </Link>
-          </div>
+          </>
         }
       />
 
-      {/* Explainable KPI Strip */}
+      {/* Metric Row */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5 space-y-2.5">
-          <p className="text-xs font-semibold text-slate-500">Profile Completeness</p>
-          <p className="text-3xl font-extrabold tracking-tight text-slate-900">
+          <p className="text-xs text-[#64676e]">Profile completeness</p>
+          <p className="text-[28px] font-semibold tracking-[-0.03em] text-[#141619] tabular-nums">
             {completeness.percent}%
           </p>
           <ProgressBar value={completeness.percent} tone={completeness.percent >= 80 ? 'emerald' : 'slate'} />
         </Card>
 
-        <Card className="p-5 space-y-2.5">
-          <p className="text-xs font-semibold text-slate-500">Skills & Evidence Coverage</p>
-          <p className="text-3xl font-extrabold tracking-tight text-slate-900">
+        <Card className="p-5 space-y-1.5">
+          <p className="text-xs text-[#64676e]">Evidenced skills</p>
+          <p className="text-[28px] font-semibold tracking-[-0.03em] text-[#141619] tabular-nums">
             {evidencedCount}
-            <span className="text-base font-medium text-slate-400"> / {workspace.userSkills.length}</span>
+            <span className="text-base font-normal text-[#8c8f96]"> / {workspace.userSkills.length}</span>
           </p>
-          <p className="text-[11px] text-slate-500">
-            {assessedCount} assessed · {workspace.evidence.length} artifact(s)
+          <p className="text-[11px] text-[#757880] tabular-nums">
+            {assessedCount} assessed · {workspace.evidence.length} links
           </p>
         </Card>
 
-        <Card className="p-5 space-y-2.5">
-          <p className="text-xs font-semibold text-slate-500">Target JD Evidence</p>
+        <Card className="p-5 space-y-1.5">
+          <p className="text-xs text-[#64676e]">Latest role match</p>
           {latestMatch ? (
             <>
-              <p className="text-3xl font-extrabold tracking-tight text-emerald-600">
+              <p className="text-[28px] font-semibold tracking-[-0.03em] text-[#166534] tabular-nums">
                 {latestMatch.summary.evidencedMatch}
-                <span className="text-base font-medium text-slate-400"> / {latestMatch.summary.total}</span>
+                <span className="text-base font-normal text-[#8c8f96]"> / {latestMatch.summary.total}</span>
               </p>
-              <p className="text-[11px] text-slate-500 truncate">
-                {latestMatch.summary.partialMatch} partial · {latestMatch.summary.gap} gap(s)
+              <p className="text-[11px] text-[#757880] truncate">
+                {latestMatch.summary.partialMatch} partial · {latestMatch.summary.gap} gaps
               </p>
             </>
           ) : (
             <>
-              <p className="text-lg font-bold text-slate-400">No JD yet</p>
-              <Link href="/jobs" className="text-xs font-semibold text-blue-600 hover:underline">
-                Upload target JD →
+              <p className="text-base font-medium text-[#757880] pt-1">No role added</p>
+              <Link href="/jobs" className="text-xs font-medium text-[#166534] hover:underline">
+                Add job description →
               </Link>
             </>
           )}
         </Card>
 
         <Card className="p-5 space-y-2.5">
-          <p className="text-xs font-semibold text-slate-500">Preparation Progress</p>
-          <p className="text-3xl font-extrabold tracking-tight text-slate-900">{planPct}%</p>
-          <p className="text-[11px] text-slate-500">
-            {planTotal > 0 ? `${planDone} of ${planTotal} plan tasks done` : 'No active plan yet'}
+          <p className="text-xs text-[#64676e]">Study plan progress</p>
+          <p className="text-[28px] font-semibold tracking-[-0.03em] text-[#141619] tabular-nums">
+            {planPct}%
+          </p>
+          <p className="text-[11px] text-[#757880] tabular-nums">
+            {planTotal > 0 ? `${planDone} of ${planTotal} tasks completed` : 'No active plan'}
           </p>
         </Card>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-6">
-        {/* Skill Progress Trends */}
+      {/* Primary Charts Row */}
+      <div className="grid lg:grid-cols-12 gap-5">
         <Card className="lg:col-span-7 p-6 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-baseline justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-blue-600" />
-                Assessment Trend Over Time
-              </h2>
-              <p className="text-xs text-slate-500">Directional signals from recent adaptive sessions</p>
+              <h2 className="text-sm font-semibold text-[#141619]">Assessment trend</h2>
+              <p className="text-xs text-[#757880] mt-0.5">
+                Hover a point to see the skill and estimated level
+              </p>
             </div>
-            <Link href="/assessments" className="text-xs font-semibold text-blue-600 hover:underline">
-              History →
+            <Link href="/assessments" className="text-xs font-medium text-[#166534] hover:underline">
+              Full history →
+            </Link>
+          </div>
+          <AssessmentTrendChart data={trendPoints} height={225} />
+        </Card>
+
+        <Card className="lg:col-span-5 p-6 space-y-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#141619]">Skills vs. assessments</h2>
+              <p className="text-xs text-[#757880] mt-0.5">
+                Compare self-declared levels with test signals
+              </p>
+            </div>
+            <Link href="/skills" className="text-xs font-medium text-[#166534] hover:underline">
+              Manage →
+            </Link>
+          </div>
+          <SkillComparisonChart items={comparisonItems} />
+        </Card>
+      </div>
+
+      {/* Role Match + Next Steps */}
+      <div className="grid lg:grid-cols-12 gap-5">
+        <Card className="lg:col-span-6 p-6 space-y-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[#141619]">
+              {latestMatch ? latestMatch.jdTitle : 'Target role breakdown'}
+            </h2>
+            <Link href="/jobs" className="text-xs font-medium text-[#166534] hover:underline">
+              View report →
             </Link>
           </div>
 
-          {trendEvals.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
-              Complete your first adaptive assessment to see skill progress here.
+          {latestMatch ? (
+            <div className="space-y-4">
+              <MatchStackedBar
+                evidenced={latestMatch.summary.evidencedMatch}
+                partial={latestMatch.summary.partialMatch}
+                gap={latestMatch.summary.gap}
+                unknown={latestMatch.summary.unknown}
+              />
+              {latestMatch.priorityGaps.length > 0 && (
+                <div className="pt-2 border-t border-[#efeee9] space-y-1.5">
+                  <p className="text-[11px] font-medium text-[#64676e]">Top gaps to focus on</p>
+                  <div className="divide-y divide-[#efeee9]">
+                    {latestMatch.priorityGaps.slice(0, 3).map((gap) => (
+                      <Link
+                        key={gap}
+                        href="/prep"
+                        className="py-2 flex items-center justify-between text-xs text-[#141619] hover:text-[#166534] transition"
+                      >
+                        <span>{gap}</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-[#8c8f96]" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 items-end h-44 pt-4">
-              {trendEvals.map((ev) => (
-                <div key={ev.id} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                  <span className="text-[11px] font-bold text-slate-700">{ev.score}%</span>
-                  <div className="w-full max-w-[44px] bg-slate-100 rounded-lg h-28 flex items-end overflow-hidden">
-                    <div
-                      className={`w-full rounded-lg transition-all duration-500 ${
-                        ev.score >= 75 ? 'bg-emerald-500' : ev.score >= 55 ? 'bg-blue-600' : 'bg-amber-500'
-                      }`}
-                      style={{ height: `${Math.max(10, ev.score)}%` }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-medium text-slate-600 truncate max-w-full text-center">
-                    {ev.skillName.split(' ')[0]}
-                  </span>
-                  <span className="text-[9px] text-slate-400">
-                    {formatShortDate(ev.completedAt)}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <p className="text-xs text-[#64676e] py-4">
+              Upload a job description to see matched requirements and gaps here.
+            </p>
           )}
         </Card>
 
-        {/* Priority Gaps & Recommended Next Actions */}
-        <Card className="lg:col-span-5 p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900">Recommended Next Steps</h2>
-            <Badge tone="neutral">Explainable</Badge>
-          </div>
-
-          <div className="space-y-2.5">
-            {completeness.checks
-              .filter((c) => !c.done)
-              .slice(0, 2)
-              .map((c) => (
+        <Card className="lg:col-span-6 p-6 space-y-3">
+          <h2 className="text-sm font-semibold text-[#141619]">Shortcuts</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { href: '/interviews/hr-voice', icon: Mic, label: 'HR voice practice', sub: 'Speak & get coaching' },
+              { href: '/resume', icon: FileText, label: 'Resume studio', sub: 'Edit & export PDF / DOCX' },
+              { href: '/prep', icon: Target, label: 'Study plan', sub: `${planTotal - planDone} tasks left` },
+              { href: '/skills', icon: Layers, label: 'Skills & evidence', sub: `${workspace.userSkills.length} tracked` },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
                 <Link
-                  key={c.id}
-                  href={c.href}
-                  className="p-3 rounded-xl border border-slate-200 hover:border-slate-400 flex items-center justify-between gap-3 transition"
+                  key={item.href}
+                  href={item.href}
+                  className="p-4 rounded-lg border border-[#e6e5e0] bg-[#faf9f6] hover:bg-white hover:border-[#c9c8c0] transition space-y-1.5"
                 >
-                  <span className="text-xs font-medium text-slate-800">{c.label}</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                  <Icon className="h-4 w-4 text-[#166534]" />
+                  <p className="text-xs font-semibold text-[#141619]">{item.label}</p>
+                  <p className="text-[11px] text-[#757880]">{item.sub}</p>
                 </Link>
-              ))}
-
-            {latestMatch &&
-              latestMatch.priorityGaps.slice(0, 3).map((gap) => (
-                <Link
-                  key={gap}
-                  href="/prep"
-                  className="p-3 rounded-xl bg-rose-50/60 border border-rose-200/70 hover:border-rose-300 flex items-center justify-between gap-3 transition"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-rose-900 truncate">Close Gap: {gap}</p>
-                    <p className="text-[10px] text-rose-700 truncate">From {latestMatch.jdTitle}</p>
-                  </div>
-                  <Badge tone="rose">Priority</Badge>
-                </Link>
-              ))}
-
-            <Link
-              href="/resume"
-              className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-400 flex items-center justify-between gap-3 transition"
-            >
-              <span className="text-xs font-semibold text-slate-900 flex items-center gap-2">
-                <FileText className="h-4 w-4 text-blue-600" />
-                Review Resume & Internal ATS Check
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
-            </Link>
+              );
+            })}
           </div>
         </Card>
       </div>
-
-      {/* Quick Launch Grid */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { href: '/skills', icon: Layers, title: 'Skill Catalogue', desc: `${workspace.userSkills.length} declared across 17 categories` },
-          { href: '/jobs', icon: Briefcase, title: 'Job Descriptions', desc: `${workspace.jobDescriptions.length} analysed role(s)` },
-          { href: '/prep', icon: Target, title: 'Prep & Practice', desc: `${workspace.practiceAttempts.length} drill(s) completed` },
-          { href: '/assistant', icon: MessageSquare, title: 'Career Assistant', desc: 'Grounded strictly in your profile' },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link key={item.href} href={item.href}>
-              <Card className="p-5 hover:border-slate-400 transition h-full space-y-2">
-                <Icon className="h-5 w-5 text-slate-900" />
-                <p className="text-sm font-bold text-slate-900">{item.title}</p>
-                <p className="text-xs text-slate-500">{item.desc}</p>
-              </Card>
-            </Link>
-          );
-        })}
-      </div>
-
-      {/* Recent Milestones */}
-      {workspace.profile.onboardingCompleted && (
-        <Card className="p-5 flex items-center justify-between gap-4 bg-slate-900 text-white border-slate-800">
-          <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
-            <div>
-              <p className="text-sm font-bold">Core Value Loop Active</p>
-              <p className="text-xs text-slate-300">
-                Profile → Skill Assessment → JD Analysis → Preparation Plan → Truthful Resume
-              </p>
-            </div>
-          </div>
-          <Link href="/assistant" className="hidden sm:block">
-            <Button size="sm" variant="secondary">Ask Career Assistant</Button>
-          </Link>
-        </Card>
-      )}
     </div>
   );
 }

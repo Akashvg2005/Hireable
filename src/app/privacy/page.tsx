@@ -13,11 +13,11 @@ export default function PrivacyPage() {
           <BrandMark />
         </div>
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5" /> Working Draft · v1.0
+          <p className="text-xs font-medium text-[#166534] flex items-center gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5" /> Privacy Policy
           </p>
-          <h1 className="text-2xl font-bold text-slate-900">Privacy Policy</h1>
-          <p className="text-xs text-slate-500">Last updated: 21 December 2026</p>
+          <h1 className="text-2xl font-semibold text-[#141619]">How Hireable handles your data</h1>
+          <p className="text-xs text-[#64676e]">Last updated: 21 December 2026</p>
         </div>
         <div className="space-y-4 text-sm text-slate-700 leading-relaxed">
           <section className="space-y-1">
@@ -33,8 +33,8 @@ export default function PrivacyPage() {
             <p>Live HR Voice Coach analyzes only your speech-to-text transcript and objective timing (pace, filler words, ownership phrasing, STAR cues). Hireable never performs facial recognition or infers personality, honesty, or emotion from facial appearance.</p>
           </section>
           <section className="space-y-1">
-            <h2 className="font-bold text-slate-900">4. Storage Region</h2>
-            <p>Primary Cloud Firestore data is configured for <strong>asia-south1 (Mumbai, India)</strong>, encrypted at rest by default, and protected by owner-only security rules.</p>
+            <h2 className="font-semibold text-[#141619]">4. Data storage &amp; security</h2>
+            <p>Account records are encrypted at rest and protected by owner-only access controls, hosted in India (Mumbai).</p>
           </section>
         </div>
       </div>

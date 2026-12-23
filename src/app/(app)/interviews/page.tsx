@@ -27,6 +27,7 @@ import {
   Textarea,
 } from '@/components/ui/primitives';
 import { MessageContent } from '@/components/assistant/message-content';
+import { InterviewRadarChart } from '@/components/charts/career-charts';
 import type {
   AIMetadata,
   InterviewCategory,
@@ -339,19 +340,16 @@ export default function InterviewsPage() {
               </Field>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5 text-xs text-slate-600">
-              <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-lg bg-[#f9f9f7] border border-[#e6e5e0] flex items-start gap-2.5 text-xs text-[#64676e]">
+              <ShieldCheck className="h-4 w-4 text-[#166534] shrink-0 mt-0.5" />
               <span>
-                <strong>Privacy & Ethics:</strong> Text mode is active in V1 (voice & optional consented video arrive in V2). Hireable never uses facial appearance or expression to infer personality, honesty, confidence, or hiring suitability.
+                Written responses are reviewed strictly on clarity, relevance, structure, and depth — never personality or facial expression.
               </span>
             </div>
 
-            <div className="flex items-center justify-between flex-wrap gap-3">
-              <span className="text-xs text-slate-500 flex items-center gap-1.5">
-                <Mic className="h-3.5 w-3.5" /> Voice & Video: V2 Roadmap
-              </span>
+            <div className="flex items-center justify-end flex-wrap gap-3">
               <Button size="lg" loading={loading} onClick={startInterview}>
-                <Play className="h-4 w-4" /> Start Mock Interview
+                <Play className="h-4 w-4" /> Start interview
               </Button>
             </div>
           </Card>
@@ -398,13 +396,8 @@ export default function InterviewsPage() {
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge tone="slate" className="capitalize">{category.replace('_', ' ')}</Badge>
-                <Badge tone="blue">Difficulty {difficulty}/5</Badge>
-                {isFollowUp && <Badge tone="emerald">Contextual Follow-Up</Badge>}
-                {activeAiMeta && (
-                  <Badge tone={activeAiMeta.provider === 'gemini' ? 'blue' : 'neutral'}>
-                    {activeAiMeta.provider === 'gemini' ? 'Gemini Live' : 'Local AI'}
-                  </Badge>
-                )}
+                <Badge tone="neutral">Level {difficulty}/5</Badge>
+                {isFollowUp && <Badge tone="emerald">Follow-up</Badge>}
               </div>
               <span className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5" /> {formatTimer(elapsedSeconds)} · Q{transcript.length + 1}/{plannedQuestions}
@@ -463,10 +456,8 @@ export default function InterviewsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <Badge tone="blue" className="capitalize">{reportSession.category.replace('_', ' ')}</Badge>
-                  <Badge tone={reportSession.aiMeta.provider === 'gemini' ? 'emerald' : 'neutral'}>
-                    {reportSession.aiMeta.provider === 'gemini' ? 'Gemini Evaluated' : 'Local Rubric'}
-                  </Badge>
+                  <Badge tone="neutral" className="capitalize">{reportSession.category.replace('_', ' ')}</Badge>
+                  <Badge tone="emerald">Completed</Badge>
                 </div>
                 <h2 className="text-xl font-bold text-slate-900">{reportSession.targetRole} — Feedback Report</h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -480,20 +471,35 @@ export default function InterviewsPage() {
             </div>
 
             {reportSession.dimensions && (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                {[
-                  { label: 'Technical Accuracy', val: reportSession.dimensions.technicalAccuracy },
-                  { label: 'Relevance', val: reportSession.dimensions.relevance },
-                  { label: 'Depth', val: reportSession.dimensions.depth },
-                  { label: 'Clarity', val: reportSession.dimensions.communicationClarity },
-                  { label: 'Structure', val: reportSession.dimensions.answerStructure },
-                ].map((d) => (
-                  <div key={d.label} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                    <p className="text-[11px] text-slate-500 font-medium">{d.label}</p>
-                    <p className="text-lg font-extrabold text-slate-900">{d.val}%</p>
-                    <ProgressBar value={d.val} tone={d.val >= 75 ? 'emerald' : 'blue'} />
-                  </div>
-                ))}
+              <div className="grid md:grid-cols-12 gap-6 items-center py-2">
+                <div className="md:col-span-5">
+                  <InterviewRadarChart
+                    dimensions={[
+                      { label: 'Accuracy', value: reportSession.dimensions.technicalAccuracy },
+                      { label: 'Relevance', value: reportSession.dimensions.relevance },
+                      { label: 'Depth', value: reportSession.dimensions.depth },
+                      { label: 'Clarity', value: reportSession.dimensions.communicationClarity },
+                      { label: 'Structure', value: reportSession.dimensions.answerStructure },
+                    ]}
+                  />
+                </div>
+                <div className="md:col-span-7 space-y-3">
+                  {[
+                    { label: 'Technical accuracy', val: reportSession.dimensions.technicalAccuracy },
+                    { label: 'Relevance', val: reportSession.dimensions.relevance },
+                    { label: 'Depth', val: reportSession.dimensions.depth },
+                    { label: 'Communication clarity', val: reportSession.dimensions.communicationClarity },
+                    { label: 'Answer structure', val: reportSession.dimensions.answerStructure },
+                  ].map((d) => (
+                    <div key={d.label} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[#45484f] font-medium">{d.label}</span>
+                        <span className="font-semibold text-[#141619] tabular-nums">{d.val}%</span>
+                      </div>
+                      <ProgressBar value={d.val} tone={d.val >= 75 ? 'emerald' : 'slate'} />
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

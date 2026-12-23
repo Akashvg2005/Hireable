@@ -1,29 +1,34 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #f7f8fa;
+  --color-canvas: #f9f9f7;
   --color-surface: #ffffff;
-  --color-ink: #0f172a;
-  --color-muted: #64748b;
-  --color-border: #e2e8f0;
-  --color-brand: #0f172a;
-  --color-accent: #2563eb;
-  --color-emerald: #059669;
-  --color-amber: #d97706;
-  --color-rose: #dc2626;
+  --color-ink: #141619;
+  --color-muted: #64676e;
+  --color-border: #e6e5e0;
+  --color-brand: #141619;
+  --color-accent: #166534;
+  --color-emerald: #15803d;
+  --color-amber: #a16207;
+  --color-rose: #b91c1c;
 }
 
 html,
 body {
-  background-color: #f7f8fa;
-  color: #0f172a;
+  background-color: #f9f9f7;
+  color: #141619;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Crisp custom scrollbars */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle neutral scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -32,14 +37,14 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d4d3cd;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a8a69e;
 }
 
-/* Clean print stylesheet for Resume Studio PDF export */
+/* Clean print stylesheet for Resume PDF export */
 @media print {
   body {
     background: #ffffff !important;

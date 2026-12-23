@@ -79,8 +79,8 @@ export function FloatingAssistant() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? 'Close AI Assistant' : 'Ask AI Assistant'}
-        className="fixed bottom-5 right-5 sm:right-6 z-40 h-12 px-4 rounded-full bg-slate-900 text-white shadow-lg shadow-slate-900/20 hover:bg-slate-800 border border-slate-800 flex items-center gap-2 text-xs font-semibold transition cursor-pointer"
+        aria-label={open ? 'Close Career Assistant' : 'Open Career Assistant'}
+        className="fixed bottom-5 right-5 sm:right-6 z-40 h-11 px-4 rounded-full bg-[#141619] text-white shadow-lg shadow-[#141619]/15 hover:bg-[#26292e] flex items-center gap-2 text-xs font-medium transition cursor-pointer"
       >
         {open ? (
           <>
@@ -89,12 +89,8 @@ export function FloatingAssistant() {
           </>
         ) : (
           <>
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-            </span>
             <MessageSquareText className="h-4 w-4" />
-            <span>Ask AI</span>
+            <span>Ask a question</span>
           </>
         )}
       </button>

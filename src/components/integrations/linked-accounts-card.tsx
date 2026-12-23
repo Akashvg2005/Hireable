@@ -374,7 +374,7 @@ export function LinkedAccountsCard() {
       provider: 'github',
       name: 'GitHub',
       icon: <FolderGit2 className="h-4 w-4 text-slate-700" />,
-      description: 'Link via OAuth (`read:user`) and import selected public repositories as traceable projects & evidence.',
+      description: 'Connect your GitHub profile and import selected public repositories as projects and evidence.',
       actions: (
         <div className="flex flex-wrap gap-1.5">
           <Button
@@ -404,7 +404,7 @@ export function LinkedAccountsCard() {
       provider: 'linkedin',
       name: 'LinkedIn',
       icon: <Linkedin className="h-4 w-4 text-blue-700" />,
-      description: 'Official OIDC sign-in or upload your official LinkedIn data export (CSV/TXT). No unauthorized scraping.',
+      description: 'Sign in with LinkedIn or upload your official data export (CSV/TXT).',
       actions: (
         <div className="flex flex-wrap gap-1.5">
           <label className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
@@ -456,13 +456,13 @@ export function LinkedAccountsCard() {
       <Card className="p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Linked Accounts & External Evidence</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Connection metadata is saved under <code className="font-mono">users/{'{uid}'}/externalAccounts</code>. OAuth tokens are never stored in client-readable Firestore.
+            <h2 className="text-sm font-semibold text-[#141619]">Connected accounts</h2>
+            <p className="text-xs text-[#64676e] mt-0.5">
+              Connect Google, GitHub, LinkedIn, or a portfolio site to import approved projects and evidence.
             </p>
           </div>
           <Badge tone="emerald">
-            <ShieldCheck className="h-3 w-3" /> Minimal Scopes
+            <ShieldCheck className="h-3 w-3" /> Read-only access
           </Badge>
         </div>
 

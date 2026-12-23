@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Info, Sparkles } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { BrandMark } from '@/components/layout/app-shell';
-import { Badge, Button, Card, Field, Input } from '@/components/ui/primitives';
+import { Button, Card, Field, Input } from '@/components/ui/primitives';
 import { useApp } from '@/components/providers/app-provider';
 
 export default function AuthPage() {
@@ -36,31 +36,30 @@ export default function AuthPage() {
     }
   }, [workspace, router]);
 
-  const firebaseLive = systemStatus.firebaseConfigured || systemStatus.emulatorEnabled;
+  const cloudAuthReady = systemStatus.firebaseConfigured || systemStatus.emulatorEnabled;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      if (firebaseLive) {
+      if (cloudAuthReady) {
         if (tab === 'signup') {
-          await signUpWithEmail(fullName.trim() || 'Hireable Member', email.trim(), password);
-          toast('Account created! Let’s complete onboarding.', 'success');
+          await signUpWithEmail(fullName.trim() || 'Member', email.trim(), password);
+          toast('Account created.', 'success');
         } else {
           await signInWithEmail(email.trim(), password);
-          toast('Signed in successfully.', 'success');
+          toast('Signed in.', 'success');
         }
       } else {
-        // Zero-config local preview mode
         startFreshLocal(
-          fullName.trim() || email.split('@')[0] || 'Hireable Member',
-          email.trim() || 'member@local.preview'
+          fullName.trim() || email.split('@')[0] || 'Member',
+          email.trim() || 'member@hireable.local'
         );
-        toast('Started a fresh local profile.', 'success');
+        toast('Profile started.', 'success');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed.');
+      setError(err instanceof Error ? err.message : 'Could not sign in.');
     } finally {
       setLoading(false);
     }
@@ -72,45 +71,36 @@ export default function AuthPage() {
     try {
       await fn();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'OAuth sign-in failed.');
+      setError(err instanceof Error ? err.message : 'Sign-in could not be completed.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa] flex flex-col justify-center items-center px-4 py-10">
-      <div className="w-full max-w-md space-y-5">
+    <div className="min-h-screen bg-[#f9f9f7] flex flex-col justify-center items-center px-4 py-10">
+      <div className="w-full max-w-sm space-y-6">
         <div className="flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
-            <ArrowLeft className="h-3.5 w-3.5" /> Back
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64676e] hover:text-[#141619]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Home
           </Link>
           <BrandMark />
         </div>
 
         <Card className="p-6 sm:p-7 space-y-5">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
-              {tab === 'signup' ? 'Create your career workspace' : 'Welcome back'}
+            <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#141619]">
+              {tab === 'signup' ? 'Create your account' : 'Sign in to Hireable'}
             </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Persistent identity, skill validation, JD gap analysis, and truthful resumes.
+            <p className="text-xs text-[#64676e] mt-1">
+              Save your profile, assessments, job matches, and resumes.
             </p>
           </div>
 
-          {!firebaseLive && (
-            <div className="p-3 rounded-xl bg-blue-50/80 border border-blue-200/70 flex gap-2.5 text-xs text-blue-900">
-              <Info className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">Local preview mode active</p>
-                <p className="text-blue-800/90 mt-0.5">
-                  No Firebase credentials detected yet. Data saves locally in your browser until you connect Firebase Emulator or a live project (<code className="font-mono">asia-south1</code>).
-                </p>
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl">
+          <div className="grid grid-cols-2 p-1 bg-[#f4f3ef] rounded-lg">
             {(['signup', 'signin'] as const).map((t) => (
               <button
                 key={t}
@@ -119,27 +109,27 @@ export default function AuthPage() {
                   setTab(t);
                   setError('');
                 }}
-                className={`py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                  tab === t ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-700'
+                className={`py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${
+                  tab === t ? 'bg-white text-[#141619] shadow-2xs' : 'text-[#64676e] hover:text-[#141619]'
                 }`}
               >
-                {t === 'signup' ? 'Create Account' : 'Sign In'}
+                {t === 'signup' ? 'Sign up' : 'Sign in'}
               </button>
             ))}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
             {tab === 'signup' && (
-              <Field label="Full Name">
+              <Field label="Full name">
                 <Input
                   required
-                  placeholder="e.g. Priya Nair"
+                  placeholder="Priya Nair"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                 />
               </Field>
             )}
-            <Field label="Email">
+            <Field label="Email address">
               <Input
                 required
                 type="email"
@@ -148,13 +138,13 @@ export default function AuthPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </Field>
-            {firebaseLive && (
+            {cloudAuthReady && (
               <Field label="Password">
                 <Input
                   required
                   type="password"
                   minLength={6}
-                  placeholder="At least 6 characters"
+                  placeholder="Minimum 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -162,87 +152,74 @@ export default function AuthPage() {
             )}
 
             {error && (
-              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+              <p className="text-xs text-[#991b1b] bg-[#fbeeed] border border-[#ecc6c4] rounded-lg px-3 py-2">
                 {error}
               </p>
             )}
 
             <Button type="submit" className="w-full" size="lg" loading={loading}>
-              {firebaseLive
-                ? tab === 'signup'
-                  ? 'Sign Up with Email'
-                  : 'Sign In'
-                : tab === 'signup'
-                  ? 'Start Fresh Onboarding'
-                  : 'Continue Locally'}
+              {tab === 'signup' ? 'Continue' : 'Sign in'}
             </Button>
           </form>
 
-          {firebaseLive && (
-            <div className="space-y-2">
-              <Button
-                type="button"
-                variant="secondary"
-                className="w-full"
-                onClick={() => handleOAuth(signInWithGoogle)}
-                loading={loading}
-              >
-                Continue with Google
-              </Button>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="w-full"
-                  onClick={() => handleOAuth(signInWithGitHub)}
-                  loading={loading}
-                >
-                  GitHub
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="w-full"
-                  onClick={() => handleOAuth(signInWithLinkedIn)}
-                  loading={loading}
-                >
-                  LinkedIn
-                </Button>
+          {cloudAuthReady && (
+            <>
+              <div className="relative py-0.5">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-[#efeee9]" />
+                </div>
+                <div className="relative flex justify-center">
+                  <span className="bg-white px-2.5 text-[11px] text-[#8c8f96]">or</span>
+                </div>
               </div>
-            </div>
+
+              <div className="space-y-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => handleOAuth(signInWithGoogle)}
+                  loading={loading}
+                >
+                  Continue with Google
+                </Button>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="w-full"
+                    onClick={() => handleOAuth(signInWithGitHub)}
+                    loading={loading}
+                  >
+                    GitHub
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="w-full"
+                    onClick={() => handleOAuth(signInWithLinkedIn)}
+                    loading={loading}
+                  >
+                    LinkedIn
+                  </Button>
+                </div>
+              </div>
+            </>
           )}
 
-          <div className="relative py-1">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200" />
-            </div>
-            <div className="relative flex justify-center">
-              <span className="bg-white px-2.5 text-[11px] uppercase tracking-wider text-slate-400">
-                Or explore instantly
-              </span>
-            </div>
+          <div className="pt-3 border-t border-[#efeee9] text-center">
+            <button
+              type="button"
+              onClick={() => {
+                startDemoMode();
+                router.push('/dashboard');
+              }}
+              className="text-xs font-medium text-[#166534] hover:underline cursor-pointer"
+            >
+              Explore with a sample profile →
+            </button>
           </div>
-
-          <Button
-            type="button"
-            variant="secondary"
-            className="w-full"
-            onClick={() => {
-              startDemoMode();
-              router.push('/dashboard');
-            }}
-          >
-            <Sparkles className="h-4 w-4 text-blue-600" />
-            Try Sample Profile (Aarav Sharma)
-          </Button>
         </Card>
-
-        <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500">
-          <Badge tone="neutral">Region: {systemStatus.region}</Badge>
-          <Badge tone={systemStatus.aiProvider === 'gemini' ? 'blue' : 'neutral'}>
-            AI: {systemStatus.aiProvider === 'gemini' ? 'Gemini API' : 'Local Fallback'}
-          </Badge>
-        </div>
       </div>
     </div>
   );

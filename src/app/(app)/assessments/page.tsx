@@ -395,11 +395,9 @@ export default function AssessmentsPage() {
               <div className="flex items-center justify-between">
                 <strong className="text-sm">Score: {latestFeedback.score}%</strong>
                 <Badge tone="neutral">
-                  {latestFeedback.aiMeta?.provider === 'gemini'
-                    ? 'Gemini Rubric'
-                    : latestFeedback.aiMeta?.provider === 'deterministic'
-                      ? 'Exact Key'
-                      : 'Local Rubric Fallback'}
+                  {latestFeedback.aiMeta?.provider === 'deterministic'
+                    ? 'Exact Key'
+                    : 'Rubric Review'}
                 </Badge>
               </div>
               <p className="leading-relaxed">{latestFeedback.feedback}</p>
@@ -473,8 +471,8 @@ export default function AssessmentsPage() {
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-            <strong>Transparency note:</strong> {report.disclaimer} Engine: <code className="font-mono">{report.aiMeta.model}</code> ({report.aiMeta.promptVersion}).
+          <div className="p-3.5 rounded-lg bg-[#f9f9f7] border border-[#e6e5e0] text-xs text-[#64676e]">
+            {report.disclaimer}
           </div>
 
           <div className="flex flex-wrap gap-2">

@@ -132,8 +132,7 @@ export default function PrepPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge tone="blue">{activePlan.durationWeeks}-Week Plan</Badge>
-                <Badge tone="neutral">{activePlan.aiMeta.provider === 'gemini' ? 'Gemini AI' : 'Structured Builder'}</Badge>
+                <Badge tone="neutral">{activePlan.durationWeeks}-week plan</Badge>
               </div>
               <h2 className="text-lg font-bold text-slate-900">{activePlan.targetRole}</h2>
               <p className="text-xs text-slate-600 mt-1 max-w-2xl">{activePlan.overview}</p>
@@ -207,8 +206,8 @@ export default function PrepPage() {
               <GraduationCap className="h-4 w-4 text-blue-600" />
               Recruitment Practice Centre
             </h2>
-            <p className="text-xs text-slate-500">
-              Quick aptitude, CS fundamentals, and STAR behavioral drills. Isolated coding sandbox & voice mock interviews arrive in V1/V2.
+            <p className="text-xs text-[#64676e]">
+              Short practice sets for aptitude, CS fundamentals, and behavioral questions.
             </p>
           </div>
         </div>

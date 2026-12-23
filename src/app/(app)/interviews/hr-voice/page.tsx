@@ -32,6 +32,7 @@ import type { SpeechDeliveryMetrics } from '@shared/speech-analysis';
 import type { AIMetadata, HRVoiceEvalOutput, InterviewSession } from '@shared/types';
 import { createId } from '@/lib/utils';
 import { authedFetch } from '@/lib/security/api-client';
+import { InterviewRadarChart } from '@/components/charts/career-charts';
 
 type HRTrack =
   | 'campus'
@@ -503,7 +504,7 @@ export default function HRVoiceCoachPage() {
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Mock Interviews
         </Link>
         <Badge tone={speechSupported ? 'emerald' : 'amber'}>
-          {speechSupported ? 'Mic Speech-to-Text Ready' : 'Type Fallback Mode'}
+          {speechSupported ? 'Microphone ready' : 'Typing mode'}
         </Badge>
       </div>
 
@@ -743,11 +744,9 @@ export default function HRVoiceCoachPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <Badge tone={currentResult.aiMeta.provider === 'gemini' ? 'blue' : 'neutral'}>
-                      {currentResult.aiMeta.provider === 'gemini' ? 'Gemini Coach' : 'Local Behavior Coach'}
-                    </Badge>
+                    <Badge tone="neutral">Voice feedback</Badge>
                     <Badge tone={currentResult.evaluation.addressedQuestion ? 'emerald' : 'amber'}>
-                      {currentResult.evaluation.addressedQuestion ? 'Addressed Question' : 'Needs Direct Focus'}
+                      {currentResult.evaluation.addressedQuestion ? 'On topic' : 'Needs focus'}
                     </Badge>
                   </div>
                   <h3 className="text-base font-bold text-slate-900">{currentResult.evaluation.verdict}</h3>
@@ -805,22 +804,36 @@ export default function HRVoiceCoachPage() {
                 </div>
               </div>
 
-              {/* 4 Coaching Dimension Bars */}
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                {[
-                  { label: 'Clarity & Delivery', val: currentResult.evaluation.clarityScore },
-                  { label: 'Ownership Language', val: currentResult.evaluation.ownershipScore },
-                  { label: 'Structure', val: currentResult.evaluation.structureScore },
-                  { label: 'Professionalism', val: currentResult.evaluation.professionalismScore },
-                ].map((d) => (
-                  <div key={d.label} className="space-y-1">
-                    <div className="flex justify-between font-semibold text-slate-700">
-                      <span>{d.label}</span>
-                      <span>{d.val}%</span>
+              {/* 5-Axis Radar + Coaching Bars */}
+              <div className="grid md:grid-cols-12 gap-5 items-center py-2">
+                <div className="md:col-span-5">
+                  <InterviewRadarChart
+                    size={225}
+                    dimensions={[
+                      { label: 'Relevance', value: currentResult.evaluation.correctnessScore },
+                      { label: 'Clarity', value: currentResult.evaluation.clarityScore },
+                      { label: 'Ownership', value: currentResult.evaluation.ownershipScore },
+                      { label: 'Structure', value: currentResult.evaluation.structureScore },
+                      { label: 'Tone', value: currentResult.evaluation.professionalismScore },
+                    ]}
+                  />
+                </div>
+                <div className="md:col-span-7 space-y-3 text-xs">
+                  {[
+                    { label: 'Clarity & delivery', val: currentResult.evaluation.clarityScore },
+                    { label: 'Ownership language', val: currentResult.evaluation.ownershipScore },
+                    { label: 'Structure', val: currentResult.evaluation.structureScore },
+                    { label: 'Professional tone', val: currentResult.evaluation.professionalismScore },
+                  ].map((d) => (
+                    <div key={d.label} className="space-y-1">
+                      <div className="flex justify-between font-medium text-[#3b3e45]">
+                        <span>{d.label}</span>
+                        <span className="tabular-nums font-semibold text-[#141619]">{d.val}%</span>
+                      </div>
+                      <ProgressBar value={d.val} tone={d.val >= 75 ? 'emerald' : 'slate'} />
                     </div>
-                    <ProgressBar value={d.val} tone={d.val >= 75 ? 'emerald' : 'blue'} />
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">

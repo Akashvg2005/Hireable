@@ -27,6 +27,7 @@ import { matchJDToWorkspace } from '@shared/matching';
 import { MATCH_STATUS_META, type JDRequirement, type JobDescription, type MatchResult } from '@shared/types';
 import { createId } from '@/lib/utils';
 import { authedFetch } from '@/lib/security/api-client';
+import { MatchStackedBar } from '@/components/charts/career-charts';
 
 export default function JobsPage() {
   const router = useRouter();
@@ -407,7 +408,14 @@ export default function JobsPage() {
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <MatchStackedBar
+                  evidenced={activeMatch.summary.evidencedMatch}
+                  partial={activeMatch.summary.partialMatch}
+                  gap={activeMatch.summary.gap}
+                  unknown={activeMatch.summary.unknown}
+                />
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                   {[
                     { label: 'Evidenced Match', count: activeMatch.summary.evidencedMatch, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
                     { label: 'Partial Match', count: activeMatch.summary.partialMatch, cls: 'bg-amber-50 text-amber-800 border-amber-200' },

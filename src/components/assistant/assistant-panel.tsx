@@ -70,7 +70,7 @@ export function AssistantPanel({
   currentPage?: string;
   compact?: boolean;
 }) {
-  const { workspace, systemStatus, updateWorkspace, syncSubcollection, toast } = useApp();
+  const { workspace, updateWorkspace, syncSubcollection, toast } = useApp();
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -196,26 +196,23 @@ export function AssistantPanel({
   return (
     <div className="flex flex-col h-full min-h-0">
       {/* Status & Actions Bar */}
-      <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 text-xs text-slate-600 shrink-0">
+      <div className="px-4 py-2.5 bg-[#faf9f6] border-b border-[#e6e5e0] flex items-center justify-between gap-2 text-xs text-[#64676e] shrink-0">
         <span className="flex items-center gap-1.5 font-medium min-w-0 truncate">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+          <ShieldCheck className="h-3.5 w-3.5 text-[#166534] shrink-0" />
           <span className="truncate">
             {compact
-              ? 'Grounded in your profile'
-              : `Grounded in ${workspace.userSkills.length} skills, ${workspace.projects.length} projects & ${workspace.skillEvaluations.length} assessments`}
+              ? 'Uses your profile & saved progress'
+              : `Using ${workspace.userSkills.length} skills, ${workspace.projects.length} projects & ${workspace.skillEvaluations.length} assessments`}
           </span>
         </span>
         <div className="flex items-center gap-1.5 shrink-0">
-          <Badge tone={systemStatus.aiProvider === 'gemini' ? 'blue' : 'neutral'} className="text-[10px]">
-            {systemStatus.aiProvider === 'gemini' ? 'Gemini Live' : 'Local AI'}
-          </Badge>
           {messages.length > 0 && (
             <button
               type="button"
               onClick={handleClear}
               title="Clear conversation"
               aria-label="Clear conversation"
-              className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              className="p-1 rounded-md text-[#757880] hover:text-[#991b1b] hover:bg-[#fbeeed] transition cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>

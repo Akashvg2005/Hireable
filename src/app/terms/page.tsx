@@ -13,9 +13,8 @@ export default function TermsPage() {
           <BrandMark />
         </div>
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">Working Draft · v1.0</p>
-          <h1 className="text-2xl font-bold text-slate-900">Terms of Use</h1>
-          <p className="text-xs text-slate-500">Last updated: 21 December 2026</p>
+          <h1 className="text-2xl font-semibold text-[#141619]">Terms of Use</h1>
+          <p className="text-xs text-[#64676e]">Last updated: 21 December 2026</p>
         </div>
         <div className="space-y-4 text-sm text-slate-700 leading-relaxed">
           <section className="space-y-1">

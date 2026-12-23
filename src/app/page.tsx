@@ -4,214 +4,179 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import {
-  ArrowRight,
-  Briefcase,
-  CheckCircle2,
-  FileText,
-  Layers,
-  Mic,
-  ShieldCheck,
-  Sparkles,
-  Target,
-  UserCheck,
-  Volume2,
-} from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { BrandMark } from '@/components/layout/app-shell';
 import { Hero3DStage } from '@/components/marketing/hero-3d-stage';
-import { TiltCard3D } from '@/components/marketing/tilt-card-3d';
 import { ScrollProgressBar, ScrollReveal } from '@/components/marketing/scroll-reveal';
+import { InterviewRadarChart, MatchStackedBar } from '@/components/charts/career-charts';
 import { useApp } from '@/components/providers/app-provider';
 
-const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const EASE_CALM: [number, number, number, number] = [0.25, 0.1, 0.25, 1];
 
-const LOOP_STEPS = [
+const WORKFLOW_ROWS = [
   {
-    icon: UserCheck,
     step: '01',
-    title: 'Professional Profile',
-    desc: 'Unite education, projects, internships, certifications, and goals in one persistent identity.',
+    title: 'Profile',
+    desc: 'Keep education, internships, projects, and certifications in one structured record.',
     href: '/profile',
-    accent: 'bg-orange-50 text-orange-600 border-orange-200/80',
   },
   {
-    icon: Layers,
     step: '02',
-    title: 'Skill Catalogue',
-    desc: '17 searchable domains, custom skills, prerequisite graph, and linked project evidence.',
+    title: 'Skills & evidence',
+    desc: 'Organize skills across 17 domains and attach real repositories, links, or notes.',
     href: '/skills',
-    accent: 'bg-blue-50 text-blue-600 border-blue-200/80',
   },
   {
-    icon: Sparkles,
     step: '03',
-    title: 'Adaptive Assessment',
-    desc: 'Diagnostic MCQs and descriptive prompts that adjust difficulty live — never one-shot judgement.',
+    title: 'Skill assessments',
+    desc: 'Take short adaptive diagnostics that adjust difficulty as you answer.',
     href: '/assessments',
-    accent: 'bg-violet-50 text-violet-600 border-violet-200/80',
   },
   {
-    icon: Briefcase,
     step: '04',
-    title: 'JD & Gap Analysis',
-    desc: 'Upload any PDF or DOCX JD and label requirements: Evidenced, Partial, Gap, or Unknown.',
+    title: 'Job match & plan',
+    desc: 'Upload any job description to see matched requirements, gaps, and a weekly study plan.',
     href: '/jobs',
-    accent: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
   },
   {
-    icon: Target,
     step: '05',
-    title: 'Prep, Voice & Resume',
-    desc: 'Weekly roadmap, Live HR Voice Coach, and truthful PDF/DOCX Resume Studio.',
-    href: '/resume',
-    accent: 'bg-slate-100 text-slate-800 border-slate-200/80',
+    title: 'Interviews & resume',
+    desc: 'Rehearse HR answers aloud and export clean, tailored PDF or Word resumes.',
+    href: '/interviews/hr-voice',
   },
 ];
 
 const SHOWCASE_TABS = [
   {
-    id: 'voice',
-    label: 'Live HR Voice Coach',
-    icon: Mic,
-    eyebrow: 'Hands-Free Two-Way Voice',
-    title: 'Practice tricky HR questions out loud before the real room.',
-    desc: 'The HR interviewer speaks your question aloud, automatically turns on your mic, streams live speech-to-text captions, and responds naturally — even saying “come again” or catching if you slip your name into “Introduce yourself without telling your name”.',
-    bullets: [
-      'Live pace (WPM) & exact filler-word breakdown (um, like, basically)',
-      'Ownership phrasing ratio (“I” vs “we”) & STAR structure checklist',
-      'Transcript & timing only — zero facial emotion inference',
+    id: 'voice' as const,
+    label: 'Voice interviews',
+    heading: 'Rehearse HR rounds out loud, not just in your head.',
+    body: 'Questions are read aloud and the microphone opens automatically. Review your live transcript, speaking pace, filler words, and whether you stayed on-prompt — including curveballs like introducing yourself without saying your name.',
+    points: [
+      'Pace tracking in words per minute and filler-word highlights',
+      'Balance between personal “I” actions and team “we” phrasing',
+      'Instant option to re-record any answer and compare clarity',
     ],
-    ctaLabel: 'Launch Live HR Voice Coach',
+    cta: 'Open HR voice practice',
     href: '/interviews/hr-voice',
-    cardTitle: '“Introduce yourself without telling your name.”',
-    cardBadge: 'LIVE · Auto-Mic',
-    cardAccent: 'from-orange-50 via-white to-emerald-50',
-    metrics: [
-      { k: 'Pace', v: '128 WPM', t: 'Ideal' },
-      { k: 'Fillers', v: '0 found', t: 'Clean' },
-      { k: 'STAR', v: '4 / 4', t: 'Strong' },
-    ],
   },
   {
-    id: 'gaps',
-    label: 'JD Gap Intelligence',
-    icon: Briefcase,
-    eyebrow: 'Evidence-Based Matching',
-    title: 'See exactly what a job asks for — and what proves it.',
-    desc: 'Upload PDF, DOCX, or TXT job descriptions, review extracted requirements, and compare them transparently against your assessed skills, projects, experience, and certifications.',
-    bullets: [
-      'Four honest labels: Evidenced Match, Partial Match, Gap, and Unknown',
-      'One-click 4-week preparation roadmap targeted at your top gaps',
-      'Never invents company-specific interview rounds or hiring stages',
+    id: 'jobs' as const,
+    label: 'Job matching',
+    heading: 'Compare real job descriptions against what you can actually back up.',
+    body: 'Paste text or upload a PDF, DOCX, or TXT listing. Edit the extracted requirements first, then see every item sorted into Matched, Partial, Gap, or Needs Review — linked straight to your study plan.',
+    points: [
+      'Traceable links back to your projects, internships, and assessments',
+      'Transferable skill notes when adjacent foundations already exist',
+      'Generates a focused 4-week preparation checklist in one click',
     ],
-    ctaLabel: 'Analyse a Job Description',
+    cta: 'Analyse a job description',
     href: '/jobs',
-    cardTitle: 'Full-Stack Engineer · Requirement Map',
-    cardBadge: 'Verified Match',
-    cardAccent: 'from-blue-50 via-white to-emerald-50',
-    metrics: [
-      { k: 'Evidenced', v: '6', t: 'Backed' },
-      { k: 'Partial', v: '3', t: 'Needs Proof' },
-      { k: 'Gap', v: '2', t: 'Queued' },
-    ],
   },
   {
-    id: 'resume',
-    label: 'Truthful Resume Studio',
-    icon: FileText,
-    eyebrow: 'Ethical AI Editor',
-    title: 'Role-specific resumes that never invent a single metric or date.',
-    desc: 'Pull approved records straight from your profile, choose from 3 ATS-friendly templates, refine weak verbs with strict anti-hallucination guards, inspect the internal ATS heuristic, and export real PDF or DOCX files.',
-    bullets: [
-      'Bracketed placeholders instead of fabricated percentages or numbers',
-      'Internal ATS heuristic clearly labelled as guidance, not a predictor',
-      'One-click real .docx download and crisp print-to-PDF layout',
+    id: 'resume' as const,
+    label: 'Resume studio',
+    heading: 'Clean, role-specific resumes that stick strictly to your facts.',
+    body: 'Pull approved entries straight from your profile into three structured layouts. Tighten weak phrasing with optional edit suggestions, review missing job keywords, and export print-ready PDF or editable DOCX files.',
+    points: [
+      'Never fabricates dates, employers, metrics, or credentials',
+      'Flags passive openings and missing sections before you apply',
+      'Download clean .docx files or print directly to PDF',
     ],
-    ctaLabel: 'Open Resume Studio',
+    cta: 'Open resume studio',
     href: '/resume',
-    cardTitle: 'Compact ATS · Modern Technical · Classic',
-    cardBadge: 'PDF + DOCX',
-    cardAccent: 'from-slate-50 via-white to-blue-50',
-    metrics: [
-      { k: 'Templates', v: '3', t: 'Clean' },
-      { k: 'Fake Facts', v: '0', t: 'Blocked' },
-      { k: 'Exports', v: '2', t: 'PDF / DOCX' },
-    ],
   },
-] as const;
+];
 
 const PRINCIPLES = [
-  'Evidence over unsupported self-claims',
-  'Guidance over judgement',
-  'Transparency in every AI result',
-  'User control over personal data',
-  'Continuous growth over one-time scores',
-  'Zero fabricated resume experience or metrics',
+  {
+    title: 'Evidence over self-claims',
+    desc: 'Listing a keyword is easy. Linking a project, assessment, or internship makes it credible.',
+  },
+  {
+    title: 'Guidance over judgement',
+    desc: 'Scores are directional signals to plan your next study session — never a final verdict.',
+  },
+  {
+    title: 'Strict factual honesty',
+    desc: 'Resume edits improve clarity and verbs without inventing achievements or numbers.',
+  },
+  {
+    title: 'Full ownership of data',
+    desc: 'Export your complete profile as JSON or permanently delete your account anytime.',
+  },
+];
+
+const SAMPLE_RADAR = [
+  { label: 'Relevance', value: 82 },
+  { label: 'Clarity', value: 78 },
+  { label: 'Ownership', value: 74 },
+  { label: 'Structure', value: 80 },
+  { label: 'Tone', value: 88 },
 ];
 
 export default function LandingPage() {
   const router = useRouter();
   const { workspace, startDemoMode } = useApp();
-  const [activeTab, setActiveTab] = useState<'voice' | 'gaps' | 'resume'>('voice');
+  const [activeTab, setActiveTab] = useState<'voice' | 'jobs' | 'resume'>('voice');
 
-  const currentShowcase =
-    SHOWCASE_TABS.find((t) => t.id === activeTab) || SHOWCASE_TABS[0];
+  const current = SHOWCASE_TABS.find((t) => t.id === activeTab) || SHOWCASE_TABS[0];
 
-  const enterSampleApp = (targetHref = '/dashboard') => {
+  const openWorkspace = (href = '/dashboard') => {
     if (!workspace) startDemoMode();
-    router.push(targetHref);
+    router.push(href);
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#FAF9F6] text-[#111318] flex flex-col overflow-x-clip">
+      <div className="min-h-screen bg-[#f9f9f7] text-[#141619] flex flex-col">
         <ScrollProgressBar />
 
-        {/* ===================== STICKY EDITORIAL NAVBAR ===================== */}
-        <header className="sticky top-0 z-40 bg-[#FAF9F6]/85 backdrop-blur-xl border-b border-slate-200/70">
-          <div className="max-w-6xl mx-auto h-[68px] px-5 sm:px-8 grid grid-cols-2 md:grid-cols-3 items-center">
-            <Link href="/" className="inline-flex items-center justify-self-start focus:outline-none">
+        {/* Navigation */}
+        <header className="sticky top-0 z-40 bg-[#f9f9f7]/90 backdrop-blur-md border-b border-[#e6e5e0]">
+          <div className="max-w-6xl mx-auto h-16 px-5 sm:px-8 grid grid-cols-2 md:grid-cols-3 items-center">
+            <Link href="/" className="justify-self-start focus:outline-none">
               <BrandMark />
             </Link>
 
             <nav
-              aria-label="Sections"
-              className="hidden md:flex items-center justify-center gap-7 text-[13px] font-medium text-slate-600"
+              aria-label="Primary"
+              className="hidden md:flex items-center justify-center gap-7 text-[13px] font-medium text-[#52555c]"
             >
-              <a href="#showcase" className="hover:text-[#111318] transition whitespace-nowrap">
-                Product
+              <a href="#features" className="hover:text-[#141619] transition">
+                Features
               </a>
-              <a href="#workflow" className="hover:text-[#111318] transition whitespace-nowrap">
-                Value Loop
+              <a href="#workflow" className="hover:text-[#141619] transition">
+                How it works
               </a>
-              <a href="#principles" className="hover:text-[#111318] transition whitespace-nowrap">
-                Principles
+              <a href="#principles" className="hover:text-[#141619] transition">
+                Approach
               </a>
             </nav>
 
-            <div className="flex items-center justify-self-end gap-2.5">
+            <div className="flex items-center justify-self-end gap-2">
               {workspace ? (
                 <button
                   type="button"
                   onClick={() => router.push('/dashboard')}
-                  className="h-9 px-4 rounded-full bg-[#111318] text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap"
+                  className="h-9 px-4 rounded-lg bg-[#141619] text-white text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#26292e] transition cursor-pointer"
                 >
-                  Enter App <ArrowRight className="h-3.5 w-3.5" />
+                  Open dashboard <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               ) : (
                 <>
                   <Link
                     href="/auth"
-                    className="h-9 px-3.5 rounded-full text-xs font-semibold text-slate-700 hover:text-[#111318] hover:bg-slate-200/60 inline-flex items-center transition whitespace-nowrap"
+                    className="h-9 px-3.5 rounded-lg text-xs font-medium text-[#3b3e45] hover:bg-[#efeee9] inline-flex items-center transition"
                   >
-                    Sign In
+                    Sign in
                   </Link>
                   <button
                     type="button"
-                    onClick={() => enterSampleApp('/dashboard')}
-                    className="h-9 px-4 rounded-full bg-[#111318] text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-800 shadow-sm transition cursor-pointer whitespace-nowrap"
+                    onClick={() => openWorkspace('/dashboard')}
+                    className="h-9 px-4 rounded-lg bg-[#141619] text-white text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#26292e] transition cursor-pointer whitespace-nowrap"
                   >
-                    Launch App <ArrowRight className="h-3.5 w-3.5" />
+                    Try demo
                   </button>
                 </>
               )}
@@ -219,122 +184,90 @@ export default function LandingPage() {
           </div>
         </header>
 
-        {/* ===================== 1. SUNLIT 3D HERO ===================== */}
-        <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,#FFF0E3_0%,transparent_52%),radial-gradient(ellipse_at_bottom_left,#EEF3FF_0%,transparent_52%)]">
-          <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-20 lg:pt-20 lg:pb-24 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        {/* Hero */}
+        <section className="max-w-6xl w-full mx-auto px-5 sm:px-8 pt-14 pb-20 lg:pt-20 lg:pb-24">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
-              className="lg:col-span-6 flex flex-col items-start"
+              transition={{ duration: 0.5, ease: EASE_CALM }}
+              className="lg:col-span-6 space-y-6"
             >
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-xs text-[11px] font-semibold text-slate-700 mb-6">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                Career Intelligence · Live HR Voice Coach
-              </span>
-
-              <h1 className="text-[40px] sm:text-[52px] lg:text-[58px] font-extrabold tracking-[-0.03em] leading-[1.06] text-[#111318]">
-                Turn your skills into{' '}
-                <span className="bg-gradient-to-r from-orange-600 via-blue-600 to-emerald-600 bg-clip-text text-transparent">
-                  credible proof.
-                </span>
-              </h1>
-
-              <p className="text-base sm:text-[17px] text-slate-600 leading-[1.65] max-w-[500px] mt-5">
-                Hireable brings together your persistent profile, adaptive skill checks,
-                job-description gap analysis, two-way voice HR coaching, and truthful
-                PDF/DOCX resumes — all in one clear workspace.
+              <p className="text-xs font-medium text-[#166534] tracking-wide">
+                For students, graduates &amp; early-career professionals
               </p>
 
-              {/* Precision-aligned CTA group */}
-              <div className="flex flex-wrap items-center gap-3 mt-8">
+              <h1 className="text-[38px] sm:text-[48px] lg:text-[52px] font-semibold tracking-[-0.035em] leading-[1.08] text-[#141619]">
+                Prepare for your next role with real evidence, not guesswork.
+              </h1>
+
+              <p className="text-base text-[#52555c] leading-[1.65] max-w-[490px]">
+                Hireable organizes your projects, skills, and assessments into one profile —
+                shows exact gaps against real job descriptions, helps you practise HR rounds
+                by voice, and builds clean, honest resumes.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => enterSampleApp('/dashboard')}
-                  className="h-12 px-6 rounded-full bg-[#111318] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-slate-800 shadow-[0_10px_28px_-8px_rgba(17,19,24,0.45)] transition cursor-pointer whitespace-nowrap"
+                  onClick={() => openWorkspace('/dashboard')}
+                  className="h-11 px-5 rounded-lg bg-[#141619] text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-[#26292e] transition cursor-pointer"
                 >
-                  Enter Live Demo <ArrowRight className="h-4 w-4" />
+                  Explore sample profile <ArrowRight className="h-4 w-4" />
                 </button>
                 <Link
                   href="/auth"
-                  className="h-12 px-6 rounded-full bg-white text-[#111318] text-sm font-semibold border border-slate-300/90 inline-flex items-center justify-center hover:border-slate-900 hover:bg-slate-50 transition whitespace-nowrap"
+                  className="h-11 px-5 rounded-lg bg-white text-[#141619] border border-[#dad9d3] text-sm font-medium inline-flex items-center justify-center hover:bg-[#f4f3ef] transition"
                 >
-                  Sign In with Google / GitHub
+                  Create free account
                 </Link>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-7 text-xs font-medium text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                  No opaque single score
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Volume2 className="h-4 w-4 text-orange-600" />
-                  Live voice HR practice
-                </span>
               </div>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 24 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.75, delay: 0.08, ease: EASE_OUT_EXPO }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.08, ease: EASE_CALM }}
               className="lg:col-span-6"
             >
               <Hero3DStage />
             </motion.div>
           </div>
-
-          {/* Smooth curved divider into Interactive Showcase */}
-          <div className="w-full overflow-hidden leading-none">
-            <svg
-              viewBox="0 0 1440 56"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-full h-9 sm:h-14 block"
-              preserveAspectRatio="none"
-            >
-              <path
-                d="M0 56V24C240 56 480 0 720 18C960 36 1200 4 1440 28V56H0Z"
-                fill="#EEF3FF"
-              />
-            </svg>
-          </div>
         </section>
 
-        {/* ===================== 2. INTERACTIVE SHOWCASE (SOFT MIST) ===================== */}
-        <section
-          id="showcase"
-          className="bg-gradient-to-b from-[#EEF3FF] via-[#F4F7FF] to-[#FFFFFF] py-20 lg:py-24"
-        >
+        {/* Feature Walkthrough */}
+        <section id="features" className="bg-white border-t border-[#e6e5e0] py-20 lg:py-24">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
-            <ScrollReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-              <div className="max-w-xl">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 mb-2">
-                  Interactive Showcase
+            <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div className="max-w-lg">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#64676e] mb-2">
+                  Inside the workspace
                 </p>
-                <h2 className="text-3xl sm:text-[38px] font-extrabold tracking-[-0.025em] leading-[1.14] text-[#111318]">
-                  See how every feature connects cleanly.
+                <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[#141619] leading-tight">
+                  Built for the real steps between college and your offer.
                 </h2>
               </div>
 
-              <div className="inline-flex p-1.5 rounded-full bg-white border border-slate-200/90 shadow-xs overflow-x-auto max-w-full">
+              <div className="inline-flex border-b border-[#e6e5e0] gap-6 overflow-x-auto max-w-full">
                 {SHOWCASE_TABS.map((t) => {
-                  const Icon = t.icon;
                   const active = t.id === activeTab;
                   return (
                     <button
                       key={t.id}
                       type="button"
                       onClick={() => setActiveTab(t.id)}
-                      className={`h-9 px-4 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
-                        active
-                          ? 'bg-[#111318] text-white shadow-sm'
-                          : 'text-slate-600 hover:text-[#111318]'
+                      className={`pb-3 text-sm font-medium whitespace-nowrap transition relative cursor-pointer ${
+                        active ? 'text-[#141619]' : 'text-[#757880] hover:text-[#141619]'
                       }`}
                     >
-                      <Icon className="h-3.5 w-3.5" />
                       {t.label}
+                      {active && (
+                        <motion.span
+                          layoutId="landing-tab-underline"
+                          className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#141619]"
+                          transition={{ duration: 0.22, ease: EASE_CALM }}
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -343,203 +276,220 @@ export default function LandingPage() {
 
             <AnimatePresence mode="wait">
               <motion.div
-                key={currentShowcase.id}
-                initial={{ opacity: 0, y: 16 }}
+                key={current.id}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
-                className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center"
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: EASE_CALM }}
+                className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center"
               >
                 <div className="lg:col-span-6 space-y-5">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-[11px] font-bold">
-                    {currentShowcase.eyebrow}
-                  </span>
-                  <h3 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-[#111318] leading-[1.2]">
-                    {currentShowcase.title}
+                  <h3 className="text-2xl font-semibold tracking-[-0.02em] text-[#141619] leading-snug">
+                    {current.heading}
                   </h3>
-                  <p className="text-[15px] text-slate-600 leading-[1.65]">
-                    {currentShowcase.desc}
-                  </p>
+                  <p className="text-[15px] text-[#52555c] leading-[1.65]">{current.body}</p>
                   <ul className="space-y-2.5 pt-1">
-                    {currentShowcase.bullets.map((b) => (
-                      <li key={b} className="flex items-start gap-2.5 text-sm text-slate-700">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span>{b}</span>
+                    {current.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2.5 text-sm text-[#3b3e45]">
+                        <Check className="h-4 w-4 text-[#166534] shrink-0 mt-0.5" />
+                        <span>{pt}</span>
                       </li>
                     ))}
                   </ul>
                   <div className="pt-2">
                     <button
                       type="button"
-                      onClick={() => enterSampleApp(currentShowcase.href)}
-                      className="h-11 px-6 rounded-full bg-[#111318] text-white text-sm font-semibold inline-flex items-center gap-2 hover:bg-slate-800 shadow-sm transition cursor-pointer"
+                      onClick={() => openWorkspace(current.href)}
+                      className="h-10 px-4 rounded-lg bg-[#141619] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#26292e] transition cursor-pointer"
                     >
-                      {currentShowcase.ctaLabel} <ArrowRight className="h-4 w-4" />
+                      {current.cta} <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
 
                 <div className="lg:col-span-6">
-                  <TiltCard3D
-                    className={`bg-gradient-to-br ${currentShowcase.cardAccent} border border-slate-200/90 p-7 sm:p-9 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.14)]`}
-                  >
-                    <div className="flex items-center justify-between gap-3 mb-7">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                        Live Preview
-                      </span>
-                      <span className="px-3 py-1 rounded-full bg-white border border-slate-200/90 text-[11px] font-bold text-emerald-700 shadow-2xs">
-                        {currentShowcase.cardBadge}
-                      </span>
-                    </div>
-                    <p className="text-xl sm:text-2xl font-extrabold tracking-[-0.02em] leading-snug text-[#111318] mb-8">
-                      {currentShowcase.cardTitle}
-                    </p>
-                    <div className="grid grid-cols-3 gap-3">
-                      {currentShowcase.metrics.map((m) => (
-                        <div
-                          key={m.k}
-                          className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs"
-                        >
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            {m.k}
-                          </p>
-                          <p className="text-lg font-extrabold text-[#111318] mt-1">{m.v}</p>
-                          <p className="text-[11px] font-semibold text-emerald-600 mt-0.5">{m.t}</p>
+                  <div className="rounded-xl bg-[#f9f9f7] border border-[#e6e5e0] p-6 sm:p-8">
+                    {current.id === 'voice' && (
+                      <div className="space-y-5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-[#141619]">Speaking profile</span>
+                          <span className="text-[#64676e] tabular-nums">128 WPM · 54s</span>
                         </div>
-                      ))}
-                    </div>
-                  </TiltCard3D>
+                        <InterviewRadarChart dimensions={SAMPLE_RADAR} size={230} />
+                      </div>
+                    )}
+
+                    {current.id === 'jobs' && (
+                      <div className="space-y-5">
+                        <div>
+                          <p className="text-xs font-semibold text-[#141619]">
+                            Full-Stack Software Engineer
+                          </p>
+                          <p className="text-[11px] text-[#64676e] mt-0.5">
+                            Northstar Cloud · Bengaluru (Hybrid)
+                          </p>
+                        </div>
+                        <MatchStackedBar evidenced={6} partial={3} gap={2} />
+                        <div className="space-y-2 pt-1">
+                          {[
+                            { name: 'TypeScript & React', note: 'Assessment + internship', status: 'Matched', cls: 'text-[#166534]' },
+                            { name: 'Next.js & REST APIs', note: 'Project linked', status: 'Partial', cls: 'text-[#8a5308]' },
+                            { name: 'Docker & CI/CD', note: 'Added to week 1–2 plan', status: 'Gap', cls: 'text-[#991b1b]' },
+                          ].map((r) => (
+                            <div
+                              key={r.name}
+                              className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-white border border-[#e6e5e0] text-xs"
+                            >
+                              <div>
+                                <p className="font-medium text-[#141619]">{r.name}</p>
+                                <p className="text-[11px] text-[#64676e]">{r.note}</p>
+                              </div>
+                              <span className={`font-semibold ${r.cls}`}>{r.status}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {current.id === 'resume' && (
+                      <div className="rounded-lg bg-white border border-[#e6e5e0] p-6 space-y-4 shadow-2xs">
+                        <div className="pb-3 border-b border-[#efeee9]">
+                          <p className="text-base font-semibold text-[#141619]">Aarav Sharma</p>
+                          <p className="text-[11px] text-[#64676e]">
+                            B.Tech Computer Science · Bengaluru
+                          </p>
+                        </div>
+                        <div className="space-y-1.5">
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64676e]">
+                            Experience
+                          </p>
+                          <p className="text-xs font-medium text-[#141619]">
+                            Software Engineering Intern — FinPulse Labs
+                          </p>
+                          <ul className="text-[11px] text-[#52555c] space-y-1 list-disc list-inside leading-relaxed">
+                            <li>Built responsive dashboard views in React and TypeScript.</li>
+                            <li>Added request validation and pagination for internal APIs.</li>
+                          </ul>
+                        </div>
+                        <div className="pt-2 border-t border-[#efeee9] flex items-center justify-between text-[11px] text-[#64676e]">
+                          <span>Compact layout</span>
+                          <span className="font-medium text-[#166534]">PDF &amp; DOCX export</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </motion.div>
             </AnimatePresence>
           </div>
         </section>
 
-        {/* ===================== 3. FIVE-STEP VALUE LOOP (PURE WHITE) ===================== */}
-        <section id="workflow" className="bg-white py-20 lg:py-24 border-t border-slate-100">
+        {/* How it works — clean numbered editorial rows */}
+        <section id="workflow" className="bg-[#f9f9f7] border-t border-[#e6e5e0] py-20 lg:py-24">
           <div className="max-w-6xl mx-auto px-5 sm:px-8">
-            <ScrollReveal className="max-w-2xl mb-12">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-orange-600 mb-2">
-                One Complete Value Loop
+            <ScrollReveal className="max-w-xl mb-10">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#64676e] mb-2">
+                How it works
               </p>
-              <h2 className="text-3xl sm:text-[38px] font-extrabold tracking-[-0.025em] leading-[1.14] text-[#111318]">
-                Five connected steps from raw projects to interview readiness.
+              <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[#141619]">
+                Five steps that stay in sync as you grow.
               </h2>
             </ScrollReveal>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              {LOOP_STEPS.map((item, idx) => {
-                const Icon = item.icon;
-                return (
-                  <ScrollReveal key={item.step} delay={idx * 0.06} y={24} className="h-full">
-                    <button
-                      type="button"
-                      onClick={() => enterSampleApp(item.href)}
-                      className="w-full h-full text-left cursor-pointer"
-                    >
-                      <TiltCard3D className="bg-[#FAF9F6] border border-slate-200/80 p-5 hover:border-slate-400 flex flex-col">
-                        <div className="flex flex-col h-full">
-                          <div className="flex items-center justify-between mb-4">
-                            <span
-                              className={`h-10 w-10 rounded-xl border flex items-center justify-center ${item.accent}`}
-                            >
-                              <Icon className="h-[18px] w-[18px]" />
-                            </span>
-                            <span className="text-xs font-mono font-bold text-slate-400">
-                              {item.step}
-                            </span>
-                          </div>
-                          <h3 className="text-sm font-bold text-[#111318] mb-2">{item.title}</h3>
-                          <p className="text-xs text-slate-600 leading-[1.6]">{item.desc}</p>
-                          <span className="mt-auto pt-5 text-xs font-semibold text-[#111318] inline-flex items-center gap-1">
-                            Open module <ArrowRight className="h-3.5 w-3.5" />
-                          </span>
-                        </div>
-                      </TiltCard3D>
-                    </button>
-                  </ScrollReveal>
-                );
-              })}
+            <div className="divide-y divide-[#e6e5e0] border-t border-b border-[#e6e5e0]">
+              {WORKFLOW_ROWS.map((row, idx) => (
+                <ScrollReveal key={row.step} delay={idx * 0.04} y={10}>
+                  <button
+                    type="button"
+                    onClick={() => openWorkspace(row.href)}
+                    className="w-full py-6 grid sm:grid-cols-12 gap-3 sm:gap-6 items-center text-left group cursor-pointer"
+                  >
+                    <span className="sm:col-span-1 text-xs font-mono text-[#757880] tabular-nums">
+                      {row.step}
+                    </span>
+                    <span className="sm:col-span-3 text-base font-semibold text-[#141619] group-hover:text-[#166534] transition-colors">
+                      {row.title}
+                    </span>
+                    <span className="sm:col-span-6 text-sm text-[#52555c] leading-relaxed">
+                      {row.desc}
+                    </span>
+                    <span className="sm:col-span-2 sm:justify-self-end inline-flex items-center gap-1 text-xs font-medium text-[#141619] group-hover:translate-x-0.5 transition-transform">
+                      Open <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </button>
+                </ScrollReveal>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* ===================== 4. PRINCIPLES + EDITORIAL CTA (MINT-WARM WASH) ===================== */}
-        <section
-          id="principles"
-          className="bg-[radial-gradient(ellipse_at_top_left,#E7F8F0_0%,#FAF9F6_48%,#FFF2E7_100%)] py-20 lg:py-24 border-t border-slate-200/60"
-        >
+        {/* Approach / Principles */}
+        <section id="principles" className="bg-white border-t border-[#e6e5e0] py-20 lg:py-24">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-16">
-            <ScrollReveal className="space-y-8">
-              <div className="max-w-xl">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700 mb-2">
-                  Our Promise
+            <ScrollReveal className="grid lg:grid-cols-12 gap-10 items-start">
+              <div className="lg:col-span-4">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#64676e] mb-2">
+                  Our approach
                 </p>
-                <h2 className="text-3xl sm:text-[36px] font-extrabold tracking-[-0.025em] leading-[1.15] text-[#111318]">
-                  Built on six honest principles.
+                <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#141619]">
+                  Straightforward and respectful of your work.
                 </h2>
               </div>
-
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="lg:col-span-8 grid sm:grid-cols-2 gap-x-8 gap-y-7">
                 {PRINCIPLES.map((p) => (
-                  <div
-                    key={p}
-                    className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs text-sm font-medium text-slate-800"
-                  >
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>{p}</span>
+                  <div key={p.title} className="space-y-1.5 border-t border-[#e6e5e0] pt-4">
+                    <h3 className="text-sm font-semibold text-[#141619]">{p.title}</h3>
+                    <p className="text-sm text-[#52555c] leading-relaxed">{p.desc}</p>
                   </div>
                 ))}
               </div>
             </ScrollReveal>
 
-            {/* Anchored Final CTA Card */}
+            {/* Quiet Anchored CTA */}
             <ScrollReveal>
-              <div className="rounded-[32px] bg-[#111318] text-white p-8 sm:p-12 lg:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-[0_32px_70px_-24px_rgba(17,19,24,0.45)] relative overflow-hidden">
-                <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gradient-to-br from-orange-500/30 via-blue-500/25 to-emerald-400/25 blur-3xl" />
-
-                <div className="space-y-2.5 max-w-xl relative">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-300">
-                    Start in seconds
-                  </p>
-                  <h3 className="text-2xl sm:text-[34px] font-extrabold tracking-[-0.025em] leading-[1.15]">
-                    Ready to turn preparation into proof?
+              <div className="rounded-xl bg-[#141619] text-white p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="space-y-1.5 max-w-lg">
+                  <h3 className="text-2xl font-semibold tracking-[-0.02em]">
+                    Start building your career profile today.
                   </h3>
-                  <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed">
-                    Explore the sample workspace instantly or sign in with Google or GitHub to build your own career identity.
+                  <p className="text-sm text-white/70">
+                    Try the sample workspace immediately, or sign in to save your own progress.
                   </p>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-3 shrink-0 relative">
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
                   <button
                     type="button"
-                    onClick={() => enterSampleApp('/dashboard')}
-                    className="h-12 px-6 rounded-full bg-white text-[#111318] text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-slate-100 transition cursor-pointer whitespace-nowrap"
+                    onClick={() => openWorkspace('/dashboard')}
+                    className="h-11 px-5 rounded-lg bg-white text-[#141619] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#f4f3ef] transition cursor-pointer"
                   >
-                    Enter Hireable <ArrowRight className="h-4 w-4" />
+                    Try sample profile <ArrowRight className="h-4 w-4" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => enterSampleApp('/interviews/hr-voice')}
-                    className="h-12 px-6 rounded-full bg-white/10 text-white border border-white/25 text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-white/20 transition cursor-pointer whitespace-nowrap"
+                  <Link
+                    href="/auth"
+                    className="h-11 px-5 rounded-lg border border-white/25 text-white text-sm font-medium inline-flex items-center hover:bg-white/10 transition"
                   >
-                    <Mic className="h-4 w-4" /> Try HR Voice
-                  </button>
+                    Sign in
+                  </Link>
                 </div>
               </div>
             </ScrollReveal>
           </div>
         </section>
 
-        {/* ===================== CLEAN FOOTER ===================== */}
-        <footer className="py-8 px-5 sm:px-8 border-t border-slate-200/80 bg-[#FAF9F6]">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        {/* Minimal Footer */}
+        <footer className="py-8 px-5 sm:px-8 border-t border-[#e6e5e0] bg-[#f9f9f7] mt-auto">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64676e]">
             <BrandMark />
-            <div className="flex items-center gap-6 font-medium">
-              <Link href="/privacy" className="hover:text-[#111318] transition">Privacy</Link>
-              <Link href="/terms" className="hover:text-[#111318] transition">Terms</Link>
-              <Link href="/auth" className="hover:text-[#111318] transition">Sign In</Link>
-              <span className="hidden sm:inline text-slate-400">Firebase · asia-south1</span>
+            <div className="flex items-center gap-6">
+              <Link href="/privacy" className="hover:text-[#141619] transition">
+                Privacy
+              </Link>
+              <Link href="/terms" className="hover:text-[#141619] transition">
+                Terms
+              </Link>
+              <Link href="/auth" className="hover:text-[#141619] transition">
+                Sign in
+              </Link>
             </div>
           </div>
         </footer>
