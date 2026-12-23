@@ -40,6 +40,7 @@ interface SystemStatus {
   firebaseConfigured: boolean;
   emulatorEnabled: boolean;
   region: string;
+  linkedinOAuth: boolean;
 }
 
 interface AppContextValue {
@@ -84,6 +85,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     firebaseConfigured: isFirebaseConfigured(),
     emulatorEnabled: process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === 'true',
     region: process.env.NEXT_PUBLIC_FIREBASE_REGION || 'asia-south1',
+    linkedinOAuth: false,
   });
 
   const toast = useCallback((message: string, tone: 'info' | 'success' | 'error' = 'info') => {
@@ -106,6 +108,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           firebaseConfigured: data.firebase.configured,
           emulatorEnabled: data.firebase.emulatorEnabled,
           region: data.firebase.region,
+          linkedinOAuth: Boolean(data.integrations?.linkedinOAuth),
         });
       })
       .catch(() => {});

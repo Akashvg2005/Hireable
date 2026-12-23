@@ -7,6 +7,10 @@ export async function GET() {
       process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
   );
   const emulatorEnabled = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === 'true';
+  const linkedinOAuthConfigured = Boolean(
+    process.env.LINKEDIN_CLIENT_ID?.trim() &&
+      process.env.LINKEDIN_CLIENT_SECRET?.trim()
+  );
 
   return NextResponse.json({
     ai: {
@@ -19,6 +23,9 @@ export async function GET() {
       emulatorEnabled,
       region: process.env.NEXT_PUBLIC_FIREBASE_REGION || 'asia-south1',
       projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'hireable-dev',
+    },
+    integrations: {
+      linkedinOAuth: linkedinOAuthConfigured,
     },
   });
 }

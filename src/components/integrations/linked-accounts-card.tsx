@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -53,6 +53,7 @@ export function LinkedAccountsCard() {
   const {
     workspace,
     authMode,
+    systemStatus,
     updateWorkspace,
     updateProfile,
     syncSubcollection,
@@ -67,9 +68,61 @@ export function LinkedAccountsCard() {
   const [ghSelected, setGhSelected] = useState<number[]>([]);
   const [ghNote, setGhNote] = useState('');
 
+  const [liModalOpen, setLiModalOpen] = useState(false);
+  const [liUrl, setLiUrl] = useState(workspace?.profile.linkedinUrl || '');
+
   const [portfolioModalOpen, setPortfolioModalOpen] = useState(false);
   const [portfolioUrl, setPortfolioUrl] = useState(workspace?.profile.portfolioUrl || '');
   const [portfolioDraft, setPortfolioDraft] = useState<PortfolioDraft | null>(null);
+
+  // Handle first-party LinkedIn OAuth callback params (/settings?linkedin=connected&...)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !workspace) return;
+    const params = new URLSearchParams(window.location.search);
+    const liStatus = params.get('linkedin');
+    const liError = params.get('linkedin_error');
+
+    if (liError) {
+      toast(liError, 'error');
+      params.delete('linkedin_error');
+      window.history.replaceState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
+      return;
+    }
+
+    if (liStatus === 'connected') {
+      const name = params.get('name') || workspace.profile.fullName;
+      const email = params.get('email') || workspace.profile.email;
+      const now = new Date().toISOString();
+      const acct: ExternalAccount = {
+        provider: 'linkedin',
+        status: 'connected',
+        method: 'firebase_oauth',
+        displayName: name,
+        username: '',
+        email,
+        profileUrl: workspace.profile.linkedinUrl || '',
+        scopes: ['openid', 'profile', 'email'],
+        importedItemsCount: 0,
+        connectedAt: now,
+        lastSyncedAt: now,
+        note: 'Connected via official LinkedIn OAuth 2.0.',
+      };
+      updateWorkspace((p) => ({
+        ...p,
+        externalAccounts: [
+          acct,
+          ...(p.externalAccounts ?? []).filter((x) => x.provider !== 'linkedin'),
+        ],
+      }));
+      syncSubcollection('externalAccounts', acct);
+      toast(`LinkedIn connected (${name}).`, 'success');
+      params.delete('linkedin');
+      params.delete('name');
+      params.delete('email');
+      params.delete('sub');
+      window.history.replaceState({}, '', `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
+    }
+  }, [workspace?.profile.uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!workspace) return null;
 
@@ -129,10 +182,49 @@ export function LinkedAccountsCard() {
     }
   };
 
+  const handleSaveLinkedInUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = liUrl.trim();
+    const safe = sanitizeExternalUrl(raw.startsWith('http') ? raw : `https://${raw}`);
+    if (!safe) {
+      toast('Enter a valid LinkedIn profile URL (e.g. https://linkedin.com/in/your-name).', 'error');
+      return;
+    }
+    try {
+      const parsed = new URL(safe);
+      if (!parsed.hostname.toLowerCase().includes('linkedin.com')) {
+        toast('URL must be a linkedin.com profile link.', 'error');
+        return;
+      }
+      const handle = parsed.pathname.split('/').filter(Boolean).pop() || '';
+      const now = new Date().toISOString();
+      const acct: ExternalAccount = {
+        provider: 'linkedin',
+        status: 'connected',
+        method: 'manual_url',
+        displayName: workspace.profile.fullName,
+        username: handle,
+        email: '',
+        profileUrl: safe,
+        scopes: [],
+        importedItemsCount: 0,
+        connectedAt: accountByProvider.get('linkedin')?.connectedAt || now,
+        lastSyncedAt: now,
+        note: 'LinkedIn profile URL saved for your resume and profile.',
+      };
+      updateProfile({ linkedinUrl: safe });
+      upsertAccount(acct);
+      setLiModalOpen(false);
+      toast('LinkedIn profile connected!', 'success');
+    } catch {
+      toast('Could not parse that LinkedIn URL.', 'error');
+    }
+  };
+
   const handleUnlink = async (provider: ExternalProvider) => {
     setBusy(`unlink-${provider}`);
     try {
-      if (authMode === 'firebase' && provider !== 'portfolio') {
+      if (authMode === 'firebase' && provider !== 'portfolio' && provider !== 'linkedin') {
         await unlinkExternalFirebaseProvider(provider);
       }
       updateWorkspace((p) => ({
@@ -404,20 +496,22 @@ export function LinkedAccountsCard() {
       provider: 'linkedin',
       name: 'LinkedIn',
       icon: <Linkedin className="h-4 w-4 text-blue-700" />,
-      description: 'Sign in with LinkedIn or upload your official data export (CSV/TXT).',
+      description: 'Connect your LinkedIn profile URL, sign in with LinkedIn, or upload your official data export.',
       actions: (
         <div className="flex flex-wrap gap-1.5">
-          <label className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
-            <Upload className="h-3.5 w-3.5" /> Export CSV
-            <input type="file" accept=".csv,.txt,.json" className="hidden" onChange={handleLinkedInExportUpload} />
-          </label>
-          {accountByProvider.has('linkedin') ? (
+          <Button
+            size="sm"
+            variant={accountByProvider.has('linkedin') ? 'secondary' : 'primary'}
+            onClick={() => {
+              setLiUrl(accountByProvider.get('linkedin')?.profileUrl || workspace.profile.linkedinUrl || '');
+              setLiModalOpen(true);
+            }}
+          >
+            {accountByProvider.has('linkedin') ? 'Manage' : 'Connect'}
+          </Button>
+          {accountByProvider.has('linkedin') && (
             <Button size="sm" variant="ghost" loading={busy === 'unlink-linkedin'} onClick={() => handleUnlink('linkedin')}>
               <Unlink className="h-3.5 w-3.5" />
-            </Button>
-          ) : (
-            <Button size="sm" loading={busy === 'linkedin'} onClick={() => handleLinkOAuth('linkedin')}>
-              Link OAuth
             </Button>
           )}
         </div>
@@ -584,6 +678,64 @@ export function LinkedAccountsCard() {
             </Button>
           </div>
         )}
+      </Modal>
+
+      {/* Connect LinkedIn Modal (works without paid Identity Platform plan!) */}
+      <Modal
+        open={liModalOpen}
+        onClose={() => setLiModalOpen(false)}
+        title="Connect LinkedIn"
+        description="Save your profile link, upload an official export, or verify via LinkedIn sign-in."
+      >
+        <div className="space-y-5">
+          <form onSubmit={handleSaveLinkedInUrl} className="space-y-3">
+            <Field label="LinkedIn Profile URL">
+              <Input
+                required
+                placeholder="https://www.linkedin.com/in/your-name"
+                value={liUrl}
+                onChange={(e) => setLiUrl(e.target.value)}
+              />
+            </Field>
+            <Button type="submit" size="sm">
+              <Link2 className="h-3.5 w-3.5" /> Save LinkedIn Profile
+            </Button>
+          </form>
+
+          <div className="pt-4 border-t border-[#efeee9] space-y-2.5">
+            <p className="text-xs font-semibold text-[#141619]">Upload official LinkedIn export</p>
+            <p className="text-[11px] text-[#64676e]">
+              Download your data archive from LinkedIn Settings → Get a copy of your data, then upload the CSV/TXT/JSON file here.
+            </p>
+            <label className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#dad9d3] bg-white hover:bg-[#f4f3ef] text-xs font-medium text-[#141619] cursor-pointer">
+              <Upload className="h-3.5 w-3.5" /> Choose export file
+              <input
+                type="file"
+                accept=".csv,.txt,.json"
+                className="hidden"
+                onChange={(e) => {
+                  void handleLinkedInExportUpload(e);
+                  setLiModalOpen(false);
+                }}
+              />
+            </label>
+          </div>
+
+          <div className="pt-4 border-t border-[#efeee9] space-y-2">
+            <p className="text-xs font-semibold text-[#141619]">One-click LinkedIn verification</p>
+            {systemStatus.linkedinOAuth ? (
+              <a href="/api/auth/linkedin/start">
+                <Button type="button" variant="secondary" size="sm">
+                  <Linkedin className="h-3.5 w-3.5 text-blue-700" /> Continue with LinkedIn
+                </Button>
+              </a>
+            ) : (
+              <p className="text-[11px] text-[#64676e]">
+                Use your profile URL or official export above right now. One-click sign-in turns on automatically once LinkedIn Developer app credentials are added in the server environment.
+              </p>
+            )}
+          </div>
+        </div>
       </Modal>
 
       {/* Portfolio URL Analysis Modal */}

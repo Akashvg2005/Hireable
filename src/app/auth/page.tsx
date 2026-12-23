@@ -17,7 +17,6 @@ export default function AuthPage() {
     signUpWithEmail,
     signInWithGoogle,
     signInWithGitHub,
-    signInWithLinkedIn,
     startDemoMode,
     startFreshLocal,
     toast,
@@ -183,7 +182,7 @@ export default function AuthPage() {
                 >
                   Continue with Google
                 </Button>
-                <div className="grid grid-cols-2 gap-2">
+                <div className={systemStatus.linkedinOAuth ? 'grid grid-cols-2 gap-2' : ''}>
                   <Button
                     type="button"
                     variant="secondary"
@@ -191,17 +190,20 @@ export default function AuthPage() {
                     onClick={() => handleOAuth(signInWithGitHub)}
                     loading={loading}
                   >
-                    GitHub
+                    Continue with GitHub
                   </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="w-full"
-                    onClick={() => handleOAuth(signInWithLinkedIn)}
-                    loading={loading}
-                  >
-                    LinkedIn
-                  </Button>
+                  {systemStatus.linkedinOAuth && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="w-full"
+                      onClick={() => {
+                        window.location.href = '/api/auth/linkedin/start';
+                      }}
+                    >
+                      LinkedIn
+                    </Button>
+                  )}
                 </div>
               </div>
             </>
